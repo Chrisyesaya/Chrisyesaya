@@ -1,29 +1,46 @@
 <a href="https://chrisyesaya.github.io">
-  <img src="./assets/portfolio-preview.gif" alt="Christopher Yesaya Susanto — portfolio preview. Click to open chrisyesaya.github.io" width="100%"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg">
+    <img alt="Christopher Yesaya Susanto — Software Engineer" src="./assets/header-dark.svg" width="100%">
+  </picture>
 </a>
 
-<p align="center">
-  <a href="https://chrisyesaya.github.io"><img src="https://img.shields.io/badge/OPEN%20PORTFOLIO-chrisyesaya.github.io-EDEBE6?style=for-the-badge&labelColor=050505" alt="Open portfolio"/></a>
-  <a href="https://www.linkedin.com/in/christopheryesaya/"><img src="https://img.shields.io/badge/LinkedIn-050505?style=for-the-badge&logo=linkedin&logoColor=EDEBE6" alt="LinkedIn"/></a>
-  <a href="mailto:christopher.yesayas@gmail.com"><img src="https://img.shields.io/badge/Email-050505?style=for-the-badge&logo=gmail&logoColor=EDEBE6" alt="Email"/></a>
-</p>
+<br>
 
-### Christopher Yesaya Susanto
+I build production systems end to end — **Flutter** apps, **Laravel** APIs on **SQL Server**, and **machine-learning** models that ship into real workflows. Currently building internal products at **PT Gaya Makmur Tractors**.
 
-**Software engineer** shipping production systems end to end: Flutter apps, Laravel APIs on SQL Server, and machine-learning models.
-Currently building internal products at PT Gaya Makmur Tractors.
+<br>
 
-| Mobile | Backend | Data & AI |
-|---|---|---|
-| Flutter · Dart | Laravel · PHP | XGBoost forecasting |
-| Role-based app flows | REST API design | Swin Transformer · Grad-CAM |
-| Camera & barcode scanning | SQL Server (SSMS) · MySQL · PostgreSQL | Streamlit dashboards |
+### Toolkit
 
-**Selected work** — CDM (customer data management) · Warehouse Barcode Scanner · Sparepart & Sales Forum · Spare-part Demand Forecast · TB Detection on chest X-rays.
-Details and visuals for each project are on **[chrisyesaya.github.io](https://chrisyesaya.github.io)**.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <sub><b>MOBILE</b></sub><br>
+      Flutter · Dart<br>
+      Role-based app flows<br>
+      Camera &amp; barcode
+    </td>
+    <td width="33%" valign="top">
+      <sub><b>BACKEND</b></sub><br>
+      Laravel · PHP<br>
+      REST API design<br>
+      SQL Server · MySQL
+    </td>
+    <td width="33%" valign="top">
+      <sub><b>DATA &amp; AI</b></sub><br>
+      XGBoost forecasting<br>
+      Swin Transformer · Grad-CAM<br>
+      Python · pandas
+    </td>
+  </tr>
+</table>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg"/>
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg"/>
-  <img alt="Snake eating my contributions" src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg"/>
-</picture>
+<br>
+
+### Elsewhere
+
+**[Portfolio](https://chrisyesaya.github.io)** &nbsp;·&nbsp; **[LinkedIn](https://www.linkedin.com/in/christopheryesaya/)** &nbsp;·&nbsp; **[Email](mailto:christopher.yesayas@gmail.com)**
+
+<sub>Off the keyboard, I play bass.</sub>
