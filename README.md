@@ -1,9 +1,9 @@
-<p align="center"><picture><source media="(max-width: 600px)" srcset="./assets/header-m.svg"><img src="./assets/header.svg" width="100%" alt="Christopher Yesaya, Software Engineer. Web, mobile and backend developer. A pixel-art evening in Jakarta seen from a developer's desk"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="./assets/header-m.svg"><img src="./assets/header.svg" width="100%" alt="Christopher Yesaya, Software Engineer. Web, mobile and backend developer. A pixel-art evening in Jakarta seen from a developer's desk"></picture></p>
 
-<p align="center">Hi, I'm <b>Christopher</b>. I build web apps, mobile apps and the backend behind them.<br>
+<p>Hi, I'm <b>Christopher</b>. I build web apps, mobile apps and the backend behind them.<br>
 Now building internal systems at <b>PT Gaya Makmur Tractors</b>, Jakarta.</p>
 
-<p align="center">
+<p>
 <a href="https://chrisyesaya.github.io"><img src="./assets/link-portfolio.svg" height="44" alt="Portfolio"></a>
 <a href="https://www.linkedin.com/in/christopheryesaya/"><img src="./assets/link-linkedin.svg" height="44" alt="LinkedIn"></a>
 <a href="mailto:christopher.yesayas@gmail.com"><img src="./assets/link-email.svg" height="44" alt="Email"></a>
@@ -101,6 +101,6 @@ APIs with authentication, validation and business rules in one place. Relational
 
 ### Contributions
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg"><img src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg" width="100%" alt="A snake moving across my GitHub contribution graph"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg"><img src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg" width="100%" alt="A snake moving across my GitHub contribution graph"></picture></p>
 
-<p align="center">Have a role, a project or a question? <a href="mailto:christopher.yesayas@gmail.com"><b>Send me an email</b></a>, I'd love to hear about it.</p>
+<p>Have a role, a project or a question? <a href="mailto:christopher.yesayas@gmail.com"><b>Send me an email</b></a>, I'd love to hear about it.</p>
