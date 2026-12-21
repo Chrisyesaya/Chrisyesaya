@@ -127,8 +127,8 @@ MARKS = {
 }
 def marks(theme):
     for i, (k, (shape, origin, move)) in enumerate(MARKS.items()):
-      for H in (62, 150):      # the tall canvas keeps wrapped text beside the mark on phones
-        s = Svg(76, H, theme, ""); c = s.c
+      for H in (62, 108):      # the tall canvas keeps wrapped text beside the mark on phones
+        s = Svg(58, H, theme, ""); c = s.c
         s.css = f".m{{transform-box:fill-box;{origin};animation:m 7s {EASE} {i*.5}s infinite}}@keyframes m{{0%,45%,100%{{transform:none}}60%,85%{{transform:{move}}}}}"
         s.add('<g transform="translate(0 4)">' + shape.replace("'G'", f"'{c['mid']}'").replace("'I'", f"'{c['ink']}'").replace("'", '"') + "</g>"); s.save(f"mark-{k}-{"m-" if H > 62 else ""}{theme}")
 
