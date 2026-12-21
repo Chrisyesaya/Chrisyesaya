@@ -58,7 +58,7 @@ def art(rows, pal):
 # ---------- the typed line ----------
 ROLES = ["Software Engineer", "Web Developer", "Mobile Developer", "Backend Developer"]
 def typed(s, x, y, font, size, fill, cursor):
-    f, u = F[font], size / F[font].upm; key, back, hold, gap = .075, .035, 2.2, .4; spans, t = [], 0
+    f, u = F[font], size / F[font].upm; key, back, hold, gap = .055, .025, 3.4, .12; spans, t = [], 0
     for tx in ROLES: spans.append(t); t += len(tx) * (key + back) + hold + gap
     T = t; pc = lambda v: f"{max(0, min(100, v / T * 100)):.3f}%"
     for i, tx in enumerate(ROLES):
@@ -69,7 +69,7 @@ def typed(s, x, y, font, size, fill, cursor):
         # the window slides right while the text slides back left, so letters appear in place
         s.css += f"@keyframes a{i}{{" + "".join(f"{pc(a)}{{transform:translateX({e-w:.1f}px)}}" for a, e in ev) + f"100%{{transform:translateX({-w:.1f}px)}}}}@keyframes b{i}{{" + "".join(f"{pc(a)}{{transform:translateX({w-e:.1f}px)}}" for a, e in ev) + f"100%{{transform:translateX({w:.1f}px)}}}}"
         s.css += f"@keyframes v{i}{{0%{{opacity:{int(i == 0)}}}{pc(at)}{{opacity:1}}{pc(end)}{{opacity:0}}100%{{opacity:0}}}}@keyframes z{i}{{0%{{opacity:1}}" + "".join(f"{pc(rest+.5*k)}{{opacity:{k%2^1}}}" for k in range(1, 5)) + f"{pc(t0)}{{opacity:1}}100%{{opacity:1}}}}"
-        s.css += "".join(f".{n}{i}{{animation:{n}{i} {T:.2f}s step-end infinite}}" for n in "abvz")
+        s.css += "".join(f".{n}{i}{{animation:{n}{i} {T:.2f}s step-end -{len(ROLES[0])*key+.05:.2f}s infinite}}" for n in "abvz")      # starts with the first title already typed
         s.defs.append(f'<clipPath id="t{i}"><rect x="{x-6}" y="{y-size*1.1:.1f}" width="{w+5:.1f}" height="{size*1.5:.1f}"/></clipPath>')
         s.add(f'<g class="v{i}" opacity="{int(i == 0)}"><g class="a{i}"><g clip-path="url(#t{i})"><g class="b{i}">'); s.text(x, y, tx, font, size, fill)
         s.add(f'</g></g><rect class="z{i}" x="{x+w+size*.08:.1f}" y="{y-size*.68:.1f}" width="{size*.12:.1f}" height="{size*.72:.1f}" fill="{cursor}"/></g></g>')
@@ -172,6 +172,36 @@ def scene(mobile):
     else: s.text(42, 66, "Christopher Yesaya", "pixel", 44, GOLD); typed(s, 40, 144, "pixel", 108, CREAM, ORANGE)
     s.add("</g>"); s.save("header-m" if mobile else "header")
 
+# ---------- the end of the page: the same window, later that night ----------
+def night(mobile):
+    W, H = (80, 66) if mobile else (210, 56); s = Svg(W * P, H * P, "The same view at night. Let&apos;s build something"); base, desk = H - 9, H - 8
+    s.defs.append(f'<clipPath id="f"><rect width="{W*P}" height="{H*P}" rx="12"/></clipPath>'); s.add('<g clip-path="url(#f)">')
+    im = Image.new("RGB", (W, H)); a, b = rgb("#0b1420"), rgb("#1f3347")
+    for y in range(H):
+        for x in range(W): im.putpixel((x, y), b if (y / H) ** 1.6 > (BAYER[y % 4][x % 4] + .5) / 16 else a)
+    d = ImageDraw.Draw(im); mx = 66 if mobile else 186; my = 24 if mobile else 12
+    s.image(im); mn, d = cv(W, H); d.ellipse([mx - 6, my - 6, mx + 6, my + 6], fill="#fff1d6"); d.ellipse([mx - 9, my - 8, mx + 3, my + 4], fill=(0, 0, 0, 0)); s.image(mn)
+    r = random.Random(8); st = [cv(W, H) for _ in range(2)]
+    for i in range(W // 3):
+        x, y = r.randrange(W), r.randrange(H - 22)
+        if x < (70 if mobile else 132) and 5 < y < (26 if mobile else 24) or abs(x - mx) < 11 and abs(y - my) < 11: continue
+        st[i % 2][1].point((x, y), fill=r.choice(["#fff1d6", "#8fa3ad", "#8fa3ad"]))
+    s.css += "@keyframes tw{0%,60%{opacity:1}75%,90%{opacity:.15}100%{opacity:1}}.tw{animation:tw 5s steps(4) infinite}"; s.image(st[0][0]); s.image(st[1][0], cls="tw")
+    mo = 13 if mobile else 58; near, on = city(W, base, "#0c1623", 4 if not mobile else 9, 4, 15, ["#ffd584", "#ffb45e", "#ffe7a8"]); m, d = cv(W, base + 1)
+    if not mobile: monas(d, 150, base, "#a9795a", "#ffc861"); [sh.paste((0, 0, 0, 0), (140, 0, 161, base + 1)) for sh in (near, *on)]
+    s.image(near); s.image(m); s.image(on[0])
+    s.css += "@keyframes w1{0%,40%{opacity:1}41%,78%{opacity:0}79%,100%{opacity:1}}.w1{animation:w1 9s step-end infinite}.w2{animation:w1 13s step-end -5s infinite}"; s.image(on[1], cls="w1"); s.image(on[2], cls="w2")
+    k, d = cv(W, H - desk); d.rectangle([0, 0, W, H], fill="#2c1b16"); d.rectangle([0, 0, W, 0], fill="#6e4329"); s.image(k, 0, desk)
+    # the cat has gone to sleep where it sat
+    pal = {"c": "#e9a15b", "d": "#c57a38", "e": "#4a2c1f", "w": "#fff1d6"}
+    rows = ["...............c...c", "......cccccc...cc.cc", "....cccdccdccc.ccccc", "...cccdccdccdccccccc", "..ccccdccdccceeceecc", "..cccccccccccccwwwcc", "ddcccccccccccccccccc", ".ddddddddddcccwwww.."]
+    out = art(rows, pal); rows[1] = "...............cc.cc"; rows[2] = ".....ccdccdcc..ccccc"; breathe = art(rows, pal)
+    cx = 50 if mobile else 108; s.frames([out, breathe], cx, desk - 8, 3.2)
+    z = [art(q, {"z": "#8fa3ad"}) for q in (["......", "......", "......", "zz....", ".z....", "zz...."], ["...zzz", "....z.", "...zzz", "......", "......", "......"])]; s.frames(z, cx + 20, desk - 16, 3.2)
+    if mobile: s.text(20, 56, "Let's build", "pixel", 48, CREAM); s.text(20, 94, "something.", "pixel", 48, GOLD)
+    else: s.text(40, 84, "Let's build ", "pixel", 62, CREAM); s.text(40 + width("Let's build ", "pixel", 62), 84, "something.", "pixel", 62, GOLD)
+    s.add("</g>"); s.save("night-m" if mobile else "night")
+
 # ---------- what I build: three small machines at work ----------
 def machine(kind):
     W, H = 68, 56; s = Svg(W * P, H * P, {"web": "Web apps", "mobile": "Mobile apps", "backend": "Backend systems"}[kind]); s.add(f'<rect width="{W*P}" height="{H*P}" rx="12" fill="{NAVY}"/>')
@@ -199,18 +229,21 @@ def machine(kind):
     f = OUT / f"build-{kind}-m.svg"; f.write_text(f.read_text().replace(f'width="{s.w}" height="{s.h}" viewBox', f'width="{s.w*3}" height="{s.h*3}" viewBox', 1))      # on a phone it fills the column, so the text always goes below
 
 # ---------- tech stack: one tile per logo, in the colours of its brand, with its name underneath ----------
-STACK = dict(dart="Dart", php="PHP", javascript="JavaScript", python="Python", html5="HTML", css3="CSS", flutter="Flutter", react="React", vitejs="Vite", framer="Framer Motion", threejs="Three.js", maplibre="MapLibre",
-    laravel="Laravel", nodejs="Node.js", express="Express", firebase="Firebase", jwt="JWT", microsoftsqlserver="SQL Server", postgresql="PostgreSQL", mysql="MySQL", mongodb="MongoDB",
-    git="Git", github="GitHub", githubactions="GitHub Actions", vscode="VS Code", postman="Postman", npm="npm", claudecode="Claude Code", githubcopilot="GitHub Copilot", chatgpt="ChatGPT", deepseek="DeepSeek", opencode="OpenCode")
+STACK = dict(flutter="Flutter", dart="Dart", laravel="Laravel", php="PHP", microsoftsqlserver="SQL Server", claudecode="Claude Code",
+    react="React", javascript="JavaScript", threejs="Three.js", maplibre="MapLibre", vitejs="Vite", framer="Framer Motion",
+    nodejs="Node.js", express="Express", postgresql="PostgreSQL", mysql="MySQL", mongodb="MongoDB", firebase="Firebase",
+    html5="HTML", css3="CSS", python="Python", git="Git", github="GitHub", githubactions="GitHub Actions",
+    vscode="VS Code", postman="Postman", githubcopilot="GitHub Copilot", chatgpt="ChatGPT", deepseek="DeepSeek", opencode="OpenCode")
+MAIN = 6      # the first six are the ones used most: warm tiles
 BOUNDS = json.loads((ROOT / "logos" / "bounds.json").read_text())   # painted area of each logo, 0 to 1
 def tile(key, name, i):
     raw = (ROOT / "logos" / f"{key}.svg").read_text(); vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', raw).group(1).split()]
     inner = re.sub(r"<title>.*?</title>", "", re.search(r"<svg[^>]*>(.*)</svg>", raw, re.S).group(1)).replace("xlink:href", "href")
     if key == "mysql": inner = re.sub("#00618a", "#6EC1E4", inner, flags=re.I)      # the brand teal, lifted for a dark tile
     x0, y0, x1, y1 = BOUNDS[key]; w, h = x1 - x0, y1 - y0; k = min(32 / math.sqrt(w * h), 38 / max(w, h)) / vb[2]
-    s = Svg(132, 92, name); s.css = f"@keyframes u{{0%,12%,100%{{transform:none}}6%{{transform:translateY(-5px)}}}}.u{{animation:u 6s ease-in-out {i*.1:.2f}s infinite}}"
-    s.add(f'<rect width="132" height="92" rx="12" fill="{NAVY}"/><g class="u"><g transform="translate({66-(x0+w/2)*vb[2]*k:.2f} {36-(y0+h/2)*vb[3]*k:.2f}) scale({k:.5f})" fill="{CREAM}">{inner}</g></g>')
-    s.text(66, 79, name, "pixel", min(23, 23 * 116 / width(name, "pixel", 23)), CREAM, "middle"); s.save(f"tech/{key}")
+    s = Svg(137, 92, name); main = i < MAIN; s.css = f"@keyframes u{{0%,12%,100%{{transform:none}}6%{{transform:translateY(-5px)}}}}.u{{animation:u 6s ease-in-out {i*.1:.2f}s infinite}}"
+    s.add(f'<rect width="137" height="92" rx="12" fill="{CREAM if main else NAVY}"/><g class="u"><g transform="translate({68.5-(x0+w/2)*vb[2]*k:.2f} {36-(y0+h/2)*vb[3]*k:.2f}) scale({k:.5f})" fill="{NAVY if main else CREAM}">{inner}</g></g>')
+    s.text(68.5, 79, name, "pixel", min(23, 23 * 120 / width(name, "pixel", 23)), NAVY if main else CREAM, "middle"); s.save(f"tech/{key}")
 
 # ---------- links ----------
 def button(name, label, icon):
@@ -220,7 +253,7 @@ def button(name, label, icon):
 
 if __name__ == "__main__":
     shutil.rmtree(OUT, ignore_errors=True)
-    scene(False); scene(True)
+    scene(False); scene(True); night(False); night(True)
     for k in ("web", "mobile", "backend"): machine(k)
     for i, (k, n) in enumerate(STACK.items()): tile(k, n, i)
     button("portfolio", "Portfolio", ["...xxxx...", ".xx.xx.xx.", ".x..xx..x.", "xxxxxxxxxx", "x...xx...x", "x...xx...x", "xxxxxxxxxx", ".x..xx..x.", ".xx.xx.xx.", "...xxxx..."])
