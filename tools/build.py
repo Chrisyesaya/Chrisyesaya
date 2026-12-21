@@ -195,7 +195,8 @@ def machine(kind):
             for k, c in enumerate(["#7fd1b9", GOLD, ORANGE]): s.css += f"@keyframes l{i}{k}{{0%{{opacity:1}}{30+k*13}%{{opacity:.15}}{60+i*9}%{{opacity:1}}}}.l{i}{k}{{animation:l{i}{k} {.8+.35*k+.2*i:.2f}s step-end infinite}}"; bit(15 + k * 3, y + 4, 2, 2, c, f"l{i}{k}")
         db = art(["..oooooooo..", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", "..oooooooo.."], {"o": GOLD}); s.image(db, 46, 22)
         for k in range(3): s.css += f"@keyframes g{k}{{0%{{transform:none;opacity:1}}90%{{transform:translate({6*P}px,0);opacity:1}}91%,100%{{opacity:0}}}}.g{k}{{animation:g{k} 1.2s steps(6) {k*.4:.1f}s infinite}}"; bit(40, 25 + k * 4, 1, 1, "#7fd1b9", f"g{k}")
-    s.text(W * P / 2, 49 * P + 12, {"web": "Web", "mobile": "Mobile", "backend": "Backend"}[kind], "pixel", 38, CREAM, "middle"); s.save(f"build-{kind}"); s.h += 12; s.save(f"build-{kind}-m")      # on a phone the text sits below, so it needs a little air
+    s.text(W * P / 2, 49 * P + 12, {"web": "Web", "mobile": "Mobile", "backend": "Backend"}[kind], "pixel", 38, CREAM, "middle"); s.save(f"build-{kind}"); s.h += 12; s.save(f"build-{kind}-m")
+    f = OUT / f"build-{kind}-m.svg"; f.write_text(f.read_text().replace(f'width="{s.w}" height="{s.h}" viewBox', f'width="{s.w*3}" height="{s.h*3}" viewBox', 1))      # on a phone it fills the column, so the text always goes below
 
 # ---------- tech stack: one tile per logo, in the colours of its brand, with its name underneath ----------
 STACK = dict(dart="Dart", php="PHP", javascript="JavaScript", python="Python", html5="HTML", css3="CSS", flutter="Flutter", react="React", vitejs="Vite", framer="Framer Motion", threejs="Three.js", maplibre="MapLibre",
