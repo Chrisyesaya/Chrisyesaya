@@ -5,7 +5,12 @@
   <img alt="Christopher Yesaya, software engineer in Jakarta, Indonesia" src="./assets/header-light.svg" width="100%">
 </picture></p>
 
-<br>
+<p><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/typing-m-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/typing-m-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/typing-dark.svg">
+  <img alt="Software Engineer, Web &amp; Mobile Application Developer, Backend &amp; API Developer, Full-Stack Developer. Jakarta, Indonesia" src="./assets/typing-light.svg" width="100%">
+</picture></p>
 
 I'm a software engineer who likes the whole path of a feature: the screen someone taps, the API that answers, and the query that has to be right. I build **web apps**, **mobile apps** and the **backend systems** that hold them together, mostly for teams who depend on them to get through the day.
 
@@ -20,6 +25,15 @@ I start with how people already work, find where it slows them down, and build t
   <source media="(max-width: 600px)" srcset="./assets/about-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/about-dark.svg">
   <img alt="About me. Builds: Web apps, mobile apps and the APIs behind them. Works at: PT Gaya Makmur Tractors, on internal systems. Every day: Flutter, Laravel and SQL Server. Cares about: Data people can trust, code others can change. Interested in: Full-stack products, from schema to screen" src="./assets/about-light.svg" width="100%">
+</picture></p>
+
+<br><br>
+
+<p><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/terminal-m-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/terminal-m-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/terminal-dark.svg">
+  <img alt="Terminal: git switch -c feature/clearer-forms; php artisan migrate; php artisan test; flutter build web; git push" src="./assets/terminal-light.svg" width="100%">
 </picture></p>
 
 <br><br>
@@ -82,3 +96,12 @@ I start with how people already work, find where it slows them down, and build t
   <source media="(prefers-color-scheme: dark)" srcset="./assets/link-email-dark.svg">
   <img alt="Email: christopher.yesayas@gmail.com" src="./assets/link-email-light.svg" width="100%">
 </picture></a></p>
+
+<br>
+
+<p><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/footer-m-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/footer-m-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg">
+  <img alt="A satin ribbon moving slowly" src="./assets/footer-light.svg" width="100%">
+</picture></p>

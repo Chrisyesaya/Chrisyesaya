@@ -9,22 +9,22 @@ static V sub(V a,V b){return v(a.x-b.x,a.y-b.y,a.z-b.z);}
 static V cr(V a,V b){return v(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
 static float dt(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
 static V nm(V a){float l=sqrtf(dt(a,a))+1e-9;return v(a.x/l,a.y/l,a.z/l);}
-static float SB=.44f,W,H,CY,AY,AZ,HW,TW,PH,LOOPS;
+static float TM=0,SB=.44f,W,H,CY,AY,AZ,HW,TW,PH,LOOPS;
 static V P(float s,float t){ // s 0..1 along, t -1..1 across
   float a=s*6.2831853f*LOOPS+PH;
   float cx=-.12f*W+1.24f*W*s+.035f*W*sinf(2*a);
-  float cy=CY+AY*sinf(a)+AY*.25f*sinf(2.3f*a+.7f);
+  float cy=CY+AY*sinf(a)+AY*.25f*sinf(2.3f*a+.7f)+AY*.085f*sinf(1.7f*a-TM);
   float cz=AZ*cosf(a*1.0f+.35f);
-  float tw=TW*sinf(a*.9f+.4f)+.5f*sinf(a*2.1f);
+  float tw=TW*sinf(a*.9f+.4f)+.5f*sinf(a*2.1f)+.17f*sinf(1.4f*a-TM+1.f);
   float w=HW*(1+.22f*sinf(1.7f*a+1.f));
   // soft pleats running along the ribbon
-  float pl=.075f*HW*(sinf(t*7.f+3.f*sinf(a*.8f))+.5f*sinf(t*13.f-2.f*a))*(1-.3f*t*t);
+  float pl=.075f*HW*(sinf(t*7.f+3.f*sinf(a*.8f)+.55f*sinf(2*a-TM))+.5f*sinf(t*13.f-2.f*a))*(1-.3f*t*t);
   float ct=cosf(tw),st=sinf(tw);
   return v(cx+w*t*.28f*sinf(a*.7f)+0*pl, cy+w*t*ct-pl*st, cz+w*t*st+pl*ct);
 }
 int main(int c,char**g){
   int w=atoi(g[1]),h=atoi(g[2]);int light=atoi(g[3]);const char*o=g[4];
-  W=w;H=h;CY=atof(g[5])*h;AY=atof(g[6])*h;AZ=atof(g[7])*h;HW=atof(g[8])*h;TW=atof(g[9]);PH=atof(g[10]);LOOPS=atof(g[11]);float la=c>12?atof(g[12]):0;if(c>13)SB=atof(g[13]);
+  W=w;H=h;CY=atof(g[5])*h;AY=atof(g[6])*h;AZ=atof(g[7])*h;HW=atof(g[8])*h;TW=atof(g[9]);PH=atof(g[10]);LOOPS=atof(g[11]);float la=c>12?atof(g[12]):0;if(c>13)SB=atof(g[13]);if(c>14)TM=atof(g[14]);
   int S=3;int ww=w*S,hh=h*S;
   float*zb[2];float*cb[2];
   for(int k=0;k<2;k++){zb[k]=malloc(4L*ww*hh);cb[k]=calloc(4L*ww*hh,4);for(long i=0;i<(long)ww*hh;i++)zb[k][i]=-1e9;}
