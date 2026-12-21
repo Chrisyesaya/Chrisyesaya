@@ -10,9 +10,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parent / "assets"
 OUT.mkdir(exist_ok=True)
 
-THEMES = {   # black, white and the greys between; colour comes only from the technology logos
-    "dark": dict(panel="#000000", ink="#ffffff", mute="#bdbdbd", label="#8f8f8f", line="#2b2b2b", form="#777777", hot="#ffffff"),
-    "light": dict(panel="#ffffff", ink="#000000", mute="#555555", label="#6b6b6b", line="#dcdcdc", form="#bdbdbd", hot="#000000"),
+THEMES = {   # one soft white theme for every visitor; colour comes only from the technology logos
+    "light": dict(panel="#f4f4f4", ink="#171717", mute="#555555", label="#6a6a6a", line="#dcdcdc", form="#bebebe", hot="#171717"),
 }
 
 # ---------- text ----------
@@ -31,6 +30,7 @@ def width(t, font, size, track=0):
 
 class Svg:
     def __init__(s, w, h, theme, label, motion=""):
+        s.pad = None
         s.w, s.h, s.c, s.label, s.css, s.body, s.defs, s.glyphs = w, h, THEMES[theme], label, motion, [], [], {}
     def add(s, x): s.body.append(x)
     def text(s, x, y, t, font="body", size=16, fill="ink", anchor="start", track=0, cls=""):
@@ -56,18 +56,23 @@ class Svg:
             else: line = (line + " " + word).strip()
         s.text(x, y, line, size=size, **kw)
         return y
-    def save(s, name, out=None):
+    def save(s, name):
         g = "".join(f'<path id="{i}" d="{d}"/>' for i, d in s.glyphs.values() if d)
-        ((out or OUT) / f"{name}.svg").write_text(
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{s.w}" height="{s.h}" viewBox="0 0 {s.w} {s.h}" role="img" aria-label="{s.label}">'
+        x, y, w, h, bg = 0, 0, s.w, s.h, ""
+        if s.pad:
+            px, top, bottom = s.pad; x, y, w, h = -px, -top, s.w + 2 * px, s.h + top + bottom
+            bg = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{14 if w > 400 else 12}" fill="{s.c["panel"]}"/>'
+        (OUT / f"{name}.svg").write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" role="img" aria-label="{s.label}">'
             f'<style>{s.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>'
-            f'<defs>{"".join(s.defs)}{g}</defs>{"".join(s.body)}</svg>')
-
+            f'<defs>{"".join(s.defs)}{g}</defs>{bg}{"".join(s.body)}</svg>')
 
 def uri(name):
     return "data:image/webp;base64," + base64.b64encode((ROOT / "shader" / "frames" / f"{name}.webp").read_bytes()).decode()
 
-MW = 320   # GitHub leaves about 293 px for the README on a phone
+MW = 320                      # GitHub leaves about 293 px for the README on a phone
+PAD, PADM = 34, 18            # space inside a section panel
+DI, MI = 840 - 2 * PAD, MW - 2 * PADM
 
 def pre(mobile, theme): return f"{'m-' if mobile else ''}{theme}"
 
@@ -168,7 +173,7 @@ ABOUT = [
     ("Interested in", "Taking a product from schema to screen"),
 ]
 def about(theme, mobile):
-    W, top = (MW, 54) if mobile else (840, 72)
+    W, top = (MI, 54) if mobile else (DI, 72)
     s = Svg(W, 0, theme, "About me. " + ". ".join(f"{a}: {b}" for a, b in ABOUT))
     title(s, "About Me", mobile)
     y = top
@@ -180,13 +185,14 @@ def about(theme, mobile):
         else:
             s.text(0, y + 39, a, "bodymed", 17, "label"); s.text(190, y + 39.5, b, "displaymid", 21); y += 62
     s.h = y
+    s.pad = (PADM, 22, 14) if mobile else (PAD, 30, 18)
     s.save(f"about-{pre(mobile, theme)}")
 
 # ---------- what I build: six small moving diagrams; the words live in README.md as real text ----------
 CARD_CSS = f"{EASE} infinite"
 def frame(theme, key, label):
     s = Svg(400, 176, theme, label)
-    s.bg, s.lo, s.mid, s.hi = ("#0a0a0a", "#262626", "#5c5c5c", "#ffffff") if theme == "dark" else ("#f5f5f5", "#dadada", "#a3a3a3", "#000000")
+    s.bg, s.lo, s.mid, s.hi = "#f4f4f4", "#dadada", "#a3a3a3", "#171717"
     s.add(f'<rect width="400" height="176" rx="6" fill="{s.bg}"/>')
     return s
 def box(s, x, y, w, h, fill="none", stroke=None, rx=4, cls="", style=""):
@@ -280,7 +286,8 @@ CARDS = [("business", card_business, "Diagram of a dashboard with charts and a t
          ("mobile", card_mobile, "Diagram of a phone app opening an item from a list"), ("api", card_api, "Diagram of a request passing access, validation and logic before a response"),
          ("data", card_data, "Diagram of three related database tables"), ("flow", card_flow, "Diagram of separate systems connected through one flow")]
 def build(theme, mobile):
-    s = Svg(MW if mobile else 840, 56 if mobile else 73, theme, "What I Build"); title(s, "What I Build", mobile); rule(s, 54.5 if mobile else 71.5, delay=0); s.save(f"build-{pre(mobile, theme)}")
+    s = Svg(MI if mobile else DI, 34 if mobile else 42, theme, "What I Build"); title(s, "What I Build", mobile)
+    s.pad = (PADM, 18, 16) if mobile else (PAD, 26, 24); s.save(f"build-{pre(mobile, theme)}")
     if mobile: return
     for k, draw, label in CARDS:
         s = frame(theme, k, label); draw(s); s.save(f"card-{k}-{theme}")
@@ -309,7 +316,7 @@ def logo(s, key, cx, cy, size):
     s.add(f'<g transform="translate({tx:.2f} {ty:.2f}) scale({k:.5f})" fill="{s.c["ink"]}">{inner}</g>')
 
 def stack(theme, mobile):
-    W, cols, left = (MW, 3, 0) if mobile else (840, 6, 172)
+    W, cols, left = (MI, 3, 0) if mobile else (DI, 6, 164)
     top, cell, tile = (54, 106, 58) if mobile else (72, 134, 66)
     lab = 40 if mobile else 0
     rows = [math.ceil(len(b) / cols) for _, b in STACK]
@@ -318,7 +325,7 @@ def stack(theme, mobile):
     # one slow wave crosses the wall of tiles: a tile rises 3 px and its edge catches the light
     s.css += "@keyframes lift{0%,36%,100%{transform:none}16%{transform:translateY(-3px)}}@keyframes edge{0%,40%,100%{opacity:0}16%{opacity:1}}"
     s.css += "".join(f".q{d}{{animation:lift 9s ease-in-out {d*.3:.1f}s infinite}}.e{d}{{animation:edge 9s ease-in-out {d*.3:.1f}s infinite}}" for d in range(12))
-    fill, edge = ("#141414", "#2b2b2b") if theme == "dark" else ("#f7f7f7", "#e2e2e2")
+    fill, edge = "#ffffff", "#e3e3e3"
     s.defs.append(f'<linearGradient id="eg" x2="1" y2="1"><stop offset="0" stop-color="{s.c["ink"]}" stop-opacity=".85"/><stop offset=".6" stop-color="{s.c["ink"]}" stop-opacity=".10"/></linearGradient>')
     y, pitch = top, (W - left) / cols
     for n, ((name, items), r) in enumerate(zip(STACK, rows)):
@@ -332,8 +339,9 @@ def stack(theme, mobile):
             s.add(f'<g class="q{d}"><rect x="{cx-tile/2:.1f}" y="{ty}" width="{tile}" height="{tile}" rx="{tile*.24:.1f}" fill="{fill}" stroke="{edge}"/>'
                   f'<rect class="e{d}" opacity="0" x="{cx-tile/2:.1f}" y="{ty}" width="{tile}" height="{tile}" rx="{tile*.24:.1f}" fill="none" stroke="url(#eg)" stroke-width="1.6"/>')
             logo(s, k, cx, ty + tile / 2, tile * .47)
-            s.add("</g>"); s.text(cx, ty + tile + 22, t, "body", 13.5 if mobile else 14, "ink", anchor="middle")
+            s.add("</g>"); s.text(cx, ty + tile + 22, t, "body", 13 if mobile else 13.6, "ink", anchor="middle")
         y += lab + r * cell
+    s.pad = (PADM, 22, 14) if mobile else (PAD, 30, 18)
     s.save(f"stack-{pre(mobile, theme)}")
 
 # ---------- philosophy: the page turned inside out ----------
@@ -344,7 +352,7 @@ RULES = [
 ]
 def philosophy(theme, mobile):
     W, H = (MW, 440) if mobile else (840, 380)
-    bg, fg, sub, hi, lo = ("#ffffff", "#000000", "#333333", "#d9d9d9", "#9a9a9a") if theme == "dark" else ("#000000", "#ffffff", "#d0d0d0", "#4a4a4a", "#1c1c1c")
+    bg, fg, sub, hi, lo = "#1b1b1b", "#f4f4f4", "#cccccc", "#4d4d4d", "#0f0f0f"   # the single dark accent on the page
     s = Svg(W, H, theme, "How I work. " + " ".join(f"{a} {b}" for a, b in RULES))
     s.add(f'<rect width="{W}" height="{H}" rx="{12 if mobile else 16}" fill="{bg}"/>')
     # folds of light cross the band; the three lines brighten in the order they matter
@@ -366,18 +374,19 @@ def philosophy(theme, mobile):
 # ---------- connect ----------
 LINKS = [("portfolio", "Portfolio", "chrisyesaya.github.io"), ("linkedin", "LinkedIn", "in/christopheryesaya"), ("email", "Email", "christopher.yesayas@gmail.com")]
 def connect(theme, mobile):
-    W = MW if mobile else 840
-    s = Svg(W, 52 if mobile else 66, theme, "Let's Connect"); title(s, "Let's Connect", mobile); s.save(f"connect-{pre(mobile, theme)}")
+    W = MI if mobile else DI
+    s = Svg(W, 34 if mobile else 42, theme, "Let's Connect"); title(s, "Let's Connect", mobile)
+    s.pad = (PADM, 18, 16) if mobile else (PAD, 26, 24); s.save(f"connect-{pre(mobile, theme)}")
     for i, (k, a, b) in enumerate(LINKS):
-        H = 78 if mobile else 84
-        s = Svg(W, H, theme, f"{a}: {b}"); rule(s, 1, delay=i * .45)
-        s.css += f"@keyframes go{{0%,30%,100%{{transform:none}}12%{{transform:translate(5px,-5px)}}}}.go{{animation:go {LIGHT}s ease-in-out {2.6+i*.45:.2f}s infinite}}"
-        s.text(0, 36 if mobile else 54, a, "displaymid", 23 if mobile else 32)
-        if mobile: s.text(0, 60, b, "body", 15, "mute")
-        else: s.text(W - 56, 51, b, "body", 17, "mute", anchor="end")
-        x, y = W - 28, H / 2 - 11
-        x -= 5; s.add(f'<path class="go" d="M{x} {y+22}L{x+22} {y}M{x+5} {y}h17v17" fill="none" stroke="{s.c["hot"]}" stroke-width="3.4"/>')
-        s.save(f"link-{k}-{pre(mobile, theme)}")
+        H = 46 if mobile else 36
+        s = Svg(W, H, theme, f"{a}: {b}")
+        s.css += f"@keyframes go{{0%,30%,100%{{transform:none}}12%{{transform:translate(5px,-5px)}}}}.go{{animation:go {LIGHT}s ease-in-out {1+i*.45:.2f}s infinite}}"
+        s.text(0, 19 if mobile else 29, a, "displaymid", 22 if mobile else 30)
+        if mobile: s.text(0, 42, b, "body", 14, "mute")
+        else: s.text(W - 52, 25, b, "body", 17, "mute", anchor="end")
+        x, y = W - 30, H / 2 - 11
+        s.add(f'<path class="go" d="M{x} {y+22}L{x+22} {y}M{x+5} {y}h17v17" fill="none" stroke="{s.c["hot"]}" stroke-width="3.2"/>')
+        s.pad = (PADM, 14, 14) if mobile else (PAD, 22, 22); s.save(f"link-{k}-{pre(mobile, theme)}")
 
 # ---------- terminal ----------
 SESSION = [  # ("$", command typed) or ("ok" / "", output line)
@@ -392,8 +401,8 @@ def terminal(theme, mobile):
     head = 44 if mobile else 54
     H = head + 18 + lead * (len(SESSION) + 1) + (10 if mobile else 14)
     s = Svg(W, H, theme, "Terminal: " + "; ".join(b for a, b in SESSION if a == "$"))
-    bg, edge, ink, mute, dim, hot = "#000000", "#2b2b2b", "#ffffff", "#a6a6a6", "#777777", "#ffffff"   # black in both themes
-    s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{12 if mobile else 16}" fill="{bg}" stroke="{edge}"/><path d="M1 {head}.5h{W-2}" stroke="#2b2b2b"/>')
+    bg, edge, ink, mute, dim, hot = "#f4f4f4", "#f4f4f4", "#171717", "#6a6a6a", "#b4b4b4", "#171717"
+    s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{12 if mobile else 16}" fill="{bg}" stroke="{edge}"/><path d="M1 {head}.5h{W-2}" stroke="#dcdcdc"/>')
     cy = head / 2
     s.add(f'<circle class="i0" cx="{m+5}" cy="{cy}" r="5" fill="{hot}"/><rect class="i1" x="{m+18}" y="{cy-5}" width="20" height="10" rx="5" fill="{dim}"/>')
     s.text(m + 52, cy + 5, "A normal workday", "bodymed", 14 if mobile else 15.5, ink)
@@ -447,10 +456,10 @@ def footer(theme, mobile):
 def nav(theme, mobile):
     if mobile: return
     for k, a, _ in LINKS:
-        w = width(a, "bodymed", 16); W = round(w + 24)
-        s = Svg(W, 26, theme, a); c = s.c["ink"]
-        s.text(0, 17, a, "bodymed", 16)
-        s.add(f'<path d="M0 23.5h{w+15:.0f}" stroke="{s.c["label"]}"/><path d="M{w+6:.1f} 16.5l8 -8m-6.500 0h6.500v6.500" fill="none" stroke="{c}" stroke-width="1.7"/>')
+        w = width(a, "bodymed", 15); W = round(w + 46)
+        s = Svg(W, 34, theme, a); c = s.c["ink"]
+        s.add(f'<rect width="{W}" height="34" rx="17" fill="{s.c["panel"]}"/>'); s.text(15, 22, a, "bodymed", 15)
+        s.add(f'<path d="M{w+22:.1f} 21.5l8 -8m-6.500 0h6.500v6.500" fill="none" stroke="{c}" stroke-width="1.7"/>')
         s.save(f"nav-{k}-{theme}")
 
 if __name__ == "__main__":

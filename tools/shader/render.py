@@ -46,7 +46,7 @@ if __name__ == "__main__":
             for i in range(s["n"]):
                 raw = g.evaluate(JS_DRAW, [i / s["n"], {k: s[k] for k in ("relief", "view", "press")}])
                 im = Image.open(io.BytesIO(base64.b64decode(raw.split(",")[1]))).convert("L").resize(size, Image.LANCZOS)
-                for theme in ("dark", "light"):      # light is the same liquid as ink on white
-                    o = im if theme == "dark" else im.point(lambda v: 255 - round(v * .94))
+                # dark liquid becomes soft grey ink on off-white: no pure white, no pure black
+                for theme, o in (("light", im.point(lambda v: 244 - round(v * .70))),):
                     f = OUT / f"{key}-{theme}-{i:02}.webp"; o.convert("RGB").save(f, "WEBP", quality=s["q"], method=6); total += f.stat().st_size
-            print(key, total // 2048, "KB per theme", flush=True); g.close()
+            print(key, total // 1024, "KB", flush=True); g.close()
