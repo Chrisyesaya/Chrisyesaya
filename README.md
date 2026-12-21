@@ -45,16 +45,16 @@ I start with how people already work, find where it slows them down, and build t
     <td width="50%" valign="top">
       <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-business-dark.svg"><img alt="Diagram of a dashboard with charts and a table" src="./assets/card-business-light.svg" width="400"></picture>
       <br>
-      <sub><code>01</code></sub>
-      <h3>Business &amp; Internal Systems</h3>
+      <p><sub><code>01</code></sub></p>
+      <p><strong>Business &amp; Internal Systems</strong></p>
       <p>Dashboards, management systems and internal tools that carry a team's daily work, with every role seeing what it needs.</p>
       <br>
     </td>
     <td width="50%" valign="top">
       <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-web-dark.svg"><img alt="Diagram of a web page changing from a wide to a narrow layout" src="./assets/card-web-light.svg" width="400"></picture>
       <br>
-      <sub><code>02</code></sub>
-      <h3>Web Applications</h3>
+      <p><sub><code>02</code></sub></p>
+      <p><strong>Web Applications</strong></p>
       <p>Responsive interfaces with a clear component structure, built to stay reliable when real people and real data arrive.</p>
       <br>
     </td>
@@ -66,16 +66,16 @@ I start with how people already work, find where it slows them down, and build t
     <td width="50%" valign="top">
       <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-mobile-dark.svg"><img alt="Diagram of a phone app opening an item from a list" src="./assets/card-mobile-light.svg" width="400"></picture>
       <br>
-      <sub><code>03</code></sub>
-      <h3>Mobile Applications</h3>
+      <p><sub><code>03</code></sub></p>
+      <p><strong>Mobile Applications</strong></p>
       <p>Cross-platform apps in one codebase, made for people who are moving, busy and often working with one hand.</p>
       <br>
     </td>
     <td width="50%" valign="top">
       <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-api-dark.svg"><img alt="Diagram of a request passing access, validation and logic before a response" src="./assets/card-api-light.svg" width="400"></picture>
       <br>
-      <sub><code>04</code></sub>
-      <h3>Backend &amp; APIs</h3>
+      <p><sub><code>04</code></sub></p>
+      <p><strong>Backend &amp; APIs</strong></p>
       <p>REST APIs with authentication, role-based access and validation, and business rules kept where they can be found.</p>
       <br>
     </td>
@@ -87,16 +87,16 @@ I start with how people already work, find where it slows them down, and build t
     <td width="50%" valign="top">
       <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-data-dark.svg"><img alt="Diagram of three related database tables" src="./assets/card-data-light.svg" width="400"></picture>
       <br>
-      <sub><code>05</code></sub>
-      <h3>Data &amp; Database Systems</h3>
+      <p><sub><code>05</code></sub></p>
+      <p><strong>Data &amp; Database Systems</strong></p>
       <p>Relational design, query tuning and integrity rules that keep records consistent as they grow.</p>
       <br>
     </td>
     <td width="50%" valign="top">
       <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-flow-dark.svg"><img alt="Diagram of separate systems connected through one flow" src="./assets/card-flow-light.svg" width="400"></picture>
       <br>
-      <sub><code>06</code></sub>
-      <h3>Workflow Automation &amp; System Integration</h3>
+      <p><sub><code>06</code></sub></p>
+      <p><strong>Workflow Automation &amp; System Integration</strong></p>
       <p>Joining apps, databases and the systems a company already runs, so nobody has to enter the same thing twice.</p>
       <br>
     </td>
