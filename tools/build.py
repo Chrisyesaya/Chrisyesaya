@@ -68,11 +68,13 @@ class Svg:
 def uri(name):
     return "data:image/webp;base64," + base64.b64encode((ROOT / "ribbon" / f"{name}.webp").read_bytes()).decode()
 
+MW = 320   # GitHub leaves about 293 px for the README on a phone
+
 def pre(mobile, theme): return f"{'m-' if mobile else ''}{theme}"
 
 # ---------- header: a satin ribbon that passes behind the name, then in front of it ----------
 def header(theme, mobile):
-    W, H = (400, 370) if mobile else (840, 440)
+    W, H = (MW, 340) if mobile else (840, 440)
     key = pre(mobile, theme)
     s = Svg(W, H, theme, "Christopher Yesaya, software engineer in Jakarta, Indonesia")
     # both light states share one outline, so fading between them reads as light moving over cloth
@@ -82,17 +84,16 @@ def header(theme, mobile):
     s.defs.append(f'<clipPath id="card"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath>')
     s.add(f'<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="{s.c["panel"]}"/>')
     s.add(f'<g class="float"><image {box} href="{uri(key+"-back")}"/><image class="lit" {box} href="{uri(key+"-back2")}"/></g>')
-    m = 24 if mobile else 40
+    m = 20 if mobile else 40
     size = (W - 2 * m) / (width("Christopher", "display", 1) - .055)
-    y1 = 30 + size * .73 if mobile else 38 + size * .73
+    y1 = 24 + size * .73 if mobile else 38 + size * .73
     y2 = y1 + size * .98
     s.text(m - size * .045, y1, "Christopher", "display", size)
     s.text(m - size * .01, y2, "Yesaya", "display", size)
     s.add(f'<g class="float"><image {box} href="{uri(key+"-front")}"/><image class="lit" {box} href="{uri(key+"-front2")}"/></g>')
     if mobile:
-        x = W - m
-        s.text(x, y2 - 19, "Software engineer", "bodymed", 14, anchor="end")
-        s.text(x, y2, "Jakarta, Indonesia", "body", 14, "mute", anchor="end")
+        s.text(m, H - 20, "Software engineer", "bodymed", 14.5)
+        s.text(W - m, H - 20, "Jakarta, Indonesia", "body", 14.5, "mute", anchor="end")
     else:
         s.text(300, H - 63, "Software engineer", "bodymed", 21)   # sits in the gap between the two folds
         s.text(300, H - 36, "Jakarta, Indonesia", "body", 21, "mute")
@@ -113,15 +114,18 @@ ABOUT = [
     ("Interested in", "Full-stack products, from schema to screen"),
 ]
 def about(theme, mobile):
-    top, row = (58, 78) if mobile else (72, 62)
-    s = Svg(400 if mobile else 840, top + row * len(ABOUT), theme, "About me. " + ". ".join(f"{a}: {b}" for a, b in ABOUT))
+    W, top = (MW, 54) if mobile else (840, 72)
+    s = Svg(W, 0, theme, "About me. " + ". ".join(f"{a}: {b}" for a, b in ABOUT))
     title(s, "About me", mobile)
-    for i, (a, b) in enumerate(ABOUT):
-        y = top + i * row; rule(s, y + .5)
+    y = top
+    for a, b in ABOUT:
+        rule(s, y + .5)
         if mobile:
-            s.text(0, y + 28, a, "bodymed", 14.5, "blue"); s.text(0, y + 54, b, "bodymed", 16.5)
+            s.text(0, y + 27, a, "bodymed", 14.5, "blue")
+            y = s.para(0, y + 51, b, W, 17, 23, font="bodymed") + 19
         else:
-            s.text(0, y + 39, a, "bodymed", 17, "blue"); s.text(190, y + 39.5, b, "displaymid", 21)
+            s.text(0, y + 39, a, "bodymed", 17, "blue"); s.text(190, y + 39.5, b, "displaymid", 21); y += 62
+    s.h = y
     s.save(f"about-{pre(mobile, theme)}")
 
 # ---------- development areas ----------
@@ -145,8 +149,8 @@ def glyph(s, k, x, y):
         "arch": f'<rect y="30" width="26" height="26" rx="6" fill="{b}"/><rect x="30" y="30" width="26" height="26" rx="6" fill="{b}"/><rect x="15" width="26" height="26" rx="6" fill="{h}"/>',
     }[k] + "</g>")
 def areas(theme, mobile):
-    cols, W = (1, 400) if mobile else (2, 840)
-    top, row, gap = (58, 118, 0) if mobile else (72, 148, 48)
+    cols, W = (1, MW) if mobile else (2, 840)
+    top, row, gap = (54, 132, 0) if mobile else (72, 148, 48)
     rows = math.ceil(len(AREAS) / cols); cw = (W - gap * (cols - 1)) / cols
     s = Svg(W, top + rows * row, theme, "Development areas. " + " ".join(f"{t}: {d}" for _, t, d in AREAS))
     title(s, "What I build", mobile)
@@ -154,9 +158,9 @@ def areas(theme, mobile):
         x, y = (i % cols) * (cw + gap), top + (i // cols) * row
         s.add(f'<path d="M{x} {y+.5}h{cw}" stroke="{s.c["line"]}"/>')
         glyph(s, k, x, y + (26 if mobile else 30))
-        tx = x + 80
+        ind = 72 if mobile else 80; tx = x + ind
         s.text(tx, y + (38 if mobile else 45), t, "displaymid", 18.5 if mobile else 20)
-        s.para(tx, y + (62 if mobile else 72), d, cw - 80, 15 if mobile else 16, 21 if mobile else 23, fill="mute")
+        s.para(tx, y + (62 if mobile else 72), d, cw - ind, 15 if mobile else 16, 21 if mobile else 23, fill="mute")
     s.save(f"areas-{pre(mobile, theme)}")
 
 # ---------- stack ----------
@@ -185,15 +189,17 @@ def logo(s, key, cx, cy, size):
     s.add(f'<g transform="translate({tx:.2f} {ty:.2f}) scale({k:.5f})" fill="{s.c["ink"]}">{inner}</g>')
 
 def stack(theme, mobile):
-    W, cols, left = (400, 4, 0) if mobile else (840, 6, 180)
-    top, cell = (58, 92) if mobile else (72, 124)
+    W, cols, left = (MW, 3, 0) if mobile else (840, 6, 180)
+    top, cell = (54, 94) if mobile else (72, 124)
     lab = 44 if mobile else 0
-    rows = [math.ceil(len(b) / cols) for _, b in STACK]
+    per = [4 if mobile and len(b) == 4 else cols for _, b in STACK]   # four logos fit one row on a phone
+    rows = [math.ceil(len(b) / c) for (_, b), c in zip(STACK, per)]
     s = Svg(W, top + sum(r * cell + lab for r in rows) + (6 if mobile else 0), theme,
             "Tech stack. " + ". ".join(f"{a}: {', '.join(n for _, n in b)}" for a, b in STACK))
     title(s, "Tech stack", mobile)
-    y, pitch = top, (W - left) / cols
-    for (name, items), r in zip(STACK, rows):
+    y = top
+    for (name, items), r, cols in zip(STACK, rows, per):
+        pitch = (W - left) / cols
         rule(s, y + .5)
         if mobile: s.text(0, y + 28, name, "bodymed", 14.5, "blue")
         elif name == "Frontend and mobile":
@@ -201,8 +207,8 @@ def stack(theme, mobile):
         else: s.text(0, y + 68, name, "bodymed", 17, "blue")
         for j, (k, t) in enumerate(items):
             cx = left + pitch * (j % cols + .5); cy = y + lab + (j // cols) * cell + (28 if mobile else 50)
-            logo(s, k, cx, cy, 34 if mobile else 42)
-            s.text(cx, cy + (40 if mobile else 48), t, "body", 13 if mobile else 14.5, "ink", anchor="middle")
+            logo(s, k, cx, cy, 36 if mobile else 42)
+            s.text(cx, cy + (40 if mobile else 48), t, "body", 14 if mobile else 14.5, "ink", anchor="middle")
         y += lab + r * cell
     s.save(f"stack-{pre(mobile, theme)}")
 
@@ -213,13 +219,13 @@ RULES = [
     ("Fast third.", "Speed counts once the answer is right and the code makes sense."),
 ]
 def philosophy(theme, mobile):
-    W, H = (400, 440) if mobile else (840, 380)
+    W, H = (MW, 440) if mobile else (840, 380)
     s = Svg(W, H, theme, "How I work. " + " ".join(f"{a} {b}" for a, b in RULES))
     s.add(f'<rect width="{W}" height="{H}" rx="{12 if mobile else 16}" fill="{BAND}"/>')
     if mobile:
         for i, (a, b) in enumerate(RULES):
             y = 62 + i * 134
-            s.text(23, y, a, "display", 35, "#ffffff"); s.para(24, y + 30, b, 340, 15.5, 22, fill="#dfe5ff")
+            s.text(19, y, a, "display", 32, "#ffffff"); s.para(20, y + 30, b, W - 40, 15.5, 22, fill="#dfe5ff")
     else:
         for i, (a, _) in enumerate(RULES): s.text(38, 92 + i * 68, a, "display", 66, "#ffffff")
         for i, (_, b) in enumerate(RULES): s.para(40 + i * 260, 296, b, 232, 15.5, 22, fill="#dfe5ff")
@@ -228,7 +234,7 @@ def philosophy(theme, mobile):
 # ---------- connect ----------
 LINKS = [("portfolio", "Portfolio", "chrisyesaya.github.io"), ("linkedin", "LinkedIn", "in/christopheryesaya"), ("email", "Email", "christopher.yesayas@gmail.com")]
 def connect(theme, mobile):
-    W = 400 if mobile else 840
+    W = MW if mobile else 840
     s = Svg(W, 52 if mobile else 66, theme, "Let's connect"); title(s, "Let's connect", mobile); s.save(f"connect-{pre(mobile, theme)}")
     for k, a, b in LINKS:
         H = 78 if mobile else 84
