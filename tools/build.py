@@ -9,10 +9,9 @@ ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parent / "assets"
 OUT.mkdir(exist_ok=True)
 
-PANEL = "#f4f4f4"   # the light surface shared by the large pieces
-THEMES = {   # small pieces are transparent and follow GitHub's page; colour comes only from the technology logos
-    "dark": dict(ink="#f0f0f0", mid="#6e6e6e"),
-    "light": dict(ink="#1a1a1a", mid="#b8b8b8"),
+THEMES = {   # everything is transparent and sits straight on GitHub's page; colour comes only from the technology logos
+    "dark": dict(ink="#f0f0f0", mid="#8b8f95", wire="#454a52", node="#161a20", over="#161616"),
+    "light": dict(ink="#1a1a1a", mid="#8a8a8a", wire="#cdcdcd", node="#ffffff", over="#ffffff"),
 }
 
 # ---------- text ----------
@@ -30,6 +29,7 @@ def width(t, font, size, track=0):
     return sum(a for _, a in F[font].shape(t)) * size / F[font].upm + track * len(t)
 
 class Svg:
+    crop = None
     def __init__(s, w, h, theme, label, motion=""):
         s.w, s.h, s.c, s.label, s.css, s.body, s.defs, s.glyphs = w, h, THEMES[theme], label, motion, [], [], {}
     def add(s, x): s.body.append(x)
@@ -58,8 +58,9 @@ class Svg:
         return y
     def save(s, name):
         g = "".join(f'<path id="{i}" d="{d}"/>' for i, d in s.glyphs.values() if d)
-        (OUT / f"{name}.svg").write_text(
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{s.w}" height="{s.h}" viewBox="0 0 {s.w} {s.h}" role="img" aria-label="{s.label}">'
+        x, y, w, h = s.crop or (0, 0, s.w, s.h); f = OUT / f"{name}.svg"; f.parent.mkdir(exist_ok=True)
+        f.write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" role="img" aria-label="{s.label}">'
             f'<style>{s.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>'
             f'<defs>{"".join(s.defs)}{g}</defs>{"".join(s.body)}</svg>')
 
@@ -74,14 +75,6 @@ def liquid(s, name, W, H):
     for i in range(n + 1):
         ref = f'<image id="i{i}" width="{W}" height="{H}" preserveAspectRatio="none" href="data:image/webp;base64,{base64.b64encode(fs[i].read_bytes()).decode()}"/>' if i < n else '<use href="#i0"/>'
         s.add(f'<g class="{"f" if i < n else "l"}" style="animation-delay:{(i-1)*LOOP/n-LOOP:.2f}s" opacity="{int(i == 0)}">{ref}</g>')
-
-def ending(theme):
-    s = Svg(840, 150, theme, "")
-    if theme == "dark":
-        s.defs.append('<filter id="v" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 0 .94 0 0 0 0 .94 0 0 0 0 .94 -.34 -.33 -.33 0 1"/></filter>'); s.add('<g filter="url(#v)">')
-    liquid(s, "end", 840, 150)
-    if theme == "dark": s.add("</g>")
-    s.save(f"end-{theme}")
 
 # ---------- typed line under the name ----------
 ROLES = ["Software Engineer", "Web & Mobile Application Developer", "Backend & API Developer", "Full-Stack Developer"]
@@ -114,28 +107,25 @@ def typed(s, x, y, texts, font, size, fill, kern=0):
         s.text(x, y, tx, font, size, fill)
         s.add(f'</g></g><rect class="z{i}" x="{x+w+size*.14:.1f}" y="{y-size*.80:.1f}" width="{max(2.5, size*.1):.1f}" height="{size:.1f}" fill="{s.c["ink"]}"/></g></g>')
 
-# ---------- hero: name, role and place live inside the liquid ----------
+# ---------- hero: name, role and place live inside the liquid, which has no frame ----------
 MW = 320      # GitHub leaves about 293 px for the README on a phone
-def hero(mobile):
-    W, H = (MW, 290) if mobile else (840, 440)
-    s = Svg(W, H, "light", "Christopher Yesaya. " + ", ".join(ROLES).replace("&", "&amp;") + ". Jakarta, Indonesia")
-    s.defs.append(f'<clipPath id="card"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath><linearGradient id="sink" x2="0" y2="1"><stop offset="0" stop-color="{PANEL}" stop-opacity="0"/><stop offset=".52" stop-color="{PANEL}" stop-opacity=".9"/><stop offset="1" stop-color="{PANEL}"/></linearGradient>')
-    s.add('<g clip-path="url(#card)">'); liquid(s, "hero-m" if mobile else "hero", W, H)
-    m, top = (20, 24) if mobile else (40, 38)
-    size = (W - 2 * m) / (width("Christopher", "display", 1) - .055)   # the shader is told the same size and place
-    y1 = top + size * .73; fade = 118 if mobile else 150
-    s.text(m - size * .045, y1, "Christopher", "display", size); s.text(m - size * .01, y1 + size * .98, "Yesaya", "display", size)
-    s.add(f'<rect y="{H-fade}" width="{W}" height="{fade}" fill="url(#sink)"/>')
-    if mobile:
-        fs = min(17, (W - 2 * m - 6) / max(width(x, "bodymed", 1) for x in ROLES))
-        typed(s, m, H - 42, ROLES, "bodymed", fs, "ink"); s.text(m, H - 18, "Jakarta, Indonesia", "body", 14, "#555555")
-    else:
-        typed(s, m, H - 36, ROLES, "displaymid", 26, "ink"); s.text(W - m, H - 37, "Jakarta, Indonesia", "body", 17, "#555555", anchor="end")
-    s.add("</g>"); s.save(f"hero{'-m' if mobile else ''}")
+def hero(theme, mobile):
+    W, H = (MW, 262) if mobile else (840, 410)
+    s = Svg(W, H, theme, "Christopher Yesaya. " + ", ".join(ROLES).replace("&", "&amp;") + ". Jakarta, Indonesia")
+    v = .94 if theme == "dark" else .08      # paper becomes transparent, ink takes the colour of the page's text
+    s.defs.append(f'<filter id="v" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 0 {v} 0 0 0 0 {v} 0 0 0 0 {v} -.35 -.34 -.34 0 1.002"/></filter>')
+    s.add('<g filter="url(#v)">'); liquid(s, "hero-m" if mobile else "hero", W, H); s.add("</g>")
+    top = 10 if mobile else 12
+    size = (W - 3) / (width("Christopher", "display", 1) - .055)   # the shader is told the same size and place
+    y1 = top + size * .73
+    s.text(-size * .045, y1, "Christopher", "display", size); s.text(-size * .01, y1 + size * .98, "Yesaya", "display", size)
+    if mobile: typed(s, 0, 190, ROLES, "displaymid", 16.5, "ink"); s.text(0, 215, "Jakarta, Indonesia", "body", 15, "mid")
+    else: typed(s, 0, 322, ROLES, "displaymid", 29, "ink"); s.text(0, 354, "Jakarta, Indonesia", "body", 18, "mid")
+    s.save(f"hero{'-m' if mobile else ''}-{theme}")
 
 # ---------- what I build: one system, followed by one request from the first tap to the finished report ----------
 T = 14
-INK, MID, SOFT, LINE, WHITE = "#171717", "#a6a6a6", "#e1e1e1", "#cbcbcb", "#ffffff"
+INK, MID, SOFT, LINE, WHITE = "#171717", "#a6a6a6", "#e1e1e1", "#cbcbcb", "#ffffff"   # inside the devices, the same in both themes
 class Scene(Svg):
     n = 0
     def cls(s, frames, ease="linear", extra=""):
@@ -146,15 +136,15 @@ class Scene(Svg):
     def lit(s, a, b, lo=0): return s.cls([(0, f"opacity:{lo}"), (a, f"opacity:{lo}"), (a + .25, "opacity:1"), (b, "opacity:1"), (b + .5, f"opacity:{lo}"), (T, f"opacity:{lo}")])
     def box(s, x, y, w, h, fill="none", stroke=None, rx=4, cls="", sw=1.5):
         s.add(f'<rect{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"' + (f' stroke="{stroke}" stroke-width="{sw}"' if stroke else "") + "/>")
-    def card(s, x, y, w, h, rx=12): s.box(x + 5, y + 7, w, h, "#e6e6e6", rx=rx); s.box(x, y, w, h, WHITE, LINE, rx)
-    def wire(s, d, a, b, head=14):
+    def card(s, x, y, w, h, rx=12): s.box(x, y, w, h, WHITE, LINE, rx)
+    def wire(s, d, a, b, head=14, inside=False):
         """A line, and the pulse that runs along it between seconds a and b."""
         k = s.cls([(0, f"stroke-dashoffset:{head}"), (a, f"stroke-dashoffset:{head}"), (b, "stroke-dashoffset:-101"), (T, "stroke-dashoffset:-101")])
-        s.add(f'<path d="{d}" fill="none" stroke="{LINE}" stroke-width="2"/><path class="{k}" pathLength="100" d="{d}" fill="none" stroke="{INK}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="{head} 300" stroke-dashoffset="{head}"/>')
+        s.add(f'<path d="{d}" fill="none" stroke="{LINE if inside else s.c['wire']}" stroke-width="2"/><path class="data" pathLength="100" d="{d}" fill="none" stroke="{s.c['mid']}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 25"/><path class="{k}" pathLength="100" d="{d}" fill="none" stroke="{INK if inside else s.c['ink']}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{head} 300" stroke-dashoffset="{head}"/>')
     def tag(s, x, y, lines, a, b, size):
-        for i, t in enumerate(lines): s.text(x, y + i * size * 1.25, t, "displaymid", size, INK)
+        for i, t in enumerate(lines): s.text(x, y + i * size * 1.25, t, "displaymid", size, "ink")
         k = s.cls([(0, "transform:scaleX(0)"), (a, "transform:scaleX(0)"), (a + .6, "transform:none"), (b, "transform:none"), (b + .6, "transform:scaleX(0)"), (T, "transform:scaleX(0)")], EASE, "transform-box:fill-box;transform-origin:left;")
-        s.box(x, y + (len(lines) - 1) * size * 1.25 + size * .42, 44, 3, INK, rx=1.5, cls=k)
+        s.box(x, y + (len(lines) - 1) * size * 1.25 + size * .42, 44, 3, s.c["ink"], rx=1.5, cls=k)
     def at(s, x, y, k=1): s.add(f'<g transform="translate({x} {y}) scale({k})">')
     def end(s): s.add("</g>")
 
@@ -166,8 +156,8 @@ class Scene(Svg):
         s.box(1, 25, 298, 3, INK, rx=0, cls=k)
         s.box(18, 42, 118, 14, INK, rx=4); s.box(18, 64, 96, 6, SOFT, rx=3); s.box(18, 76, 108, 6, SOFT, rx=3); s.box(18, 88, 70, 6, SOFT, rx=3)
         s.box(18, 104, 74, 22, INK, rx=11); s.box(38, 113, 34, 4, WHITE, rx=2)
-        s.box(156, 42, 126, 84, SOFT, rx=8); k = s.cls([(0, "transform:none"), (T / 2, "transform:translateX(16px)"), (T, "transform:none")], "ease-in-out")
-        s.defs.append('<clipPath id="wi"><rect x="156" y="42" width="126" height="84" rx="8"/></clipPath>'); s.add(f'<g clip-path="url(#wi)"><path class="{k}" d="M130 126l44-46 28 26 34-40 74 60z" fill="{MID}"/><circle cx="252" cy="64" r="8" fill="{WHITE}"/></g>')
+        s.defs.append('<clipPath id="wi"><rect width="126" height="84" rx="8"/></clipPath>')      # the hero's liquid, playing on the page and on the phone
+        s.add('<g transform="translate(156 42)"><g id="lq" clip-path="url(#wi)">'); liquid(s, "screen", 126, 84); s.add("</g></g>")
         for i in range(3): s.box(18 + i * 90, 140, 84, 36, "#f2f2f2", SOFT, 7); s.box(28 + i * 90, 150, 40, 5, MID, rx=2.5); s.box(28 + i * 90, 161, 58, 4, SOFT, rx=2)
         k = s.cls([(0, "transform:translate(70px,46px)"), (1, "transform:none"), (3.2, "transform:none"), (5, "transform:translate(70px,46px)"), (T, "transform:translate(70px,46px)")], EASE)
         r_ = s.cls([(0, "opacity:0;transform:scale(.2)"), (1.05, "opacity:0;transform:scale(.2)"), (1.15, "opacity:.8;transform:scale(.4)"), (1.9, "opacity:0;transform:scale(1.5)"), (T, "opacity:0;transform:scale(1.5)")], "ease-out", "transform-box:fill-box;transform-origin:center;")
@@ -180,7 +170,7 @@ class Scene(Svg):
         for i in range(7):
             y = 30 + i * 36; h = i == 3; s.box(14, y, 76, 28, INK if h else "#f2f2f2", rx=7); s.box(20, y + 7, 14, 14, WHITE if h else MID, rx=4); s.box(40, y + 8, 40, 5, WHITE if h else MID, rx=2.5); s.box(40, y + 17, 26, 4, MID if h else SOFT, rx=2)
         s.add("</g>"); k = s.cls([(0, "transform:translateX(104px)"), (2.6, "transform:translateX(104px)"), (3.4, "transform:none"), (10.6, "transform:none"), (11.6, "transform:translateX(104px)"), (T, "transform:translateX(104px)")], EASE, "transform:translateX(104px);")
-        s.add(f'<g class="{k}">'); s.box(4, 4, 98, 190, WHITE, rx=0); s.box(14, 28, 76, 58, INK, rx=9); s.box(14, 96, 60, 7, MID, rx=3.5)
+        s.add(f'<g class="{k}">'); s.box(4, 4, 98, 190, WHITE, rx=0); s.add('<svg x="14" y="28" width="76" height="58" viewBox="19 0 88 84" preserveAspectRatio="xMidYMid slice"><use href="#lq"/></svg>'); s.box(14, 96, 60, 7, MID, rx=3.5)
         for i in range(3): s.box(14, 112 + i * 11, [76, 76, 44][i], 5, SOFT, rx=2.5)
         s.box(14, 154, 76, 20, "#f2f2f2", LINE, 10); d = s.lit(10, 11); s.box(14, 154, 76, 20, INK, rx=10, cls=d); s.add(f'<path class="{d}" d="M46 164l4 4 8-8" fill="none" stroke="{WHITE}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>')
         s.box(36, 12, 32, 6, INK, rx=3)
@@ -206,11 +196,11 @@ class Scene(Svg):
         pic = ["M-8-7h16M-8 0h16M-8 7h16", "M-7-9h9l5 5v13h-14z", "M-9 6v-9M0 6v-13M9 6v-6"]
         for i, (x, y) in enumerate(sats):
             dx = 1 if x < cx else -1; s.wire(f"M{cx-dx*40} {cy+(6 if y>cy else -6)}C{cx-dx*78} {cy+(6 if y>cy else -6)} {x+dx*60} {y} {x+dx*25} {y}", t0 + .5 + i * .25, t0 + 1.4 + i * .25, 20)
-            s.card(x - 25, y - 25, 50, 50, 14); k = s.lit(t0 + 1.3 + i * .25, 12); s.box(x - 25, y - 25, 50, 50, INK, rx=14, cls=k)
-            s.add(f'<g transform="translate({x} {y})" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path stroke="{MID}" d="{pic[i]}"/><path class="{k}" stroke="{WHITE}" d="{pic[i]}"/></g>')
+            s.box(x - 25, y - 25, 50, 50, s.c["node"], s.c["wire"], 14); k = s.lit(t0 + 1.3 + i * .25, 12); s.box(x - 25, y - 25, 50, 50, s.c["ink"], rx=14, cls=k)
+            s.add(f'<g transform="translate({x} {y})" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path stroke="{MID}" d="{pic[i]}"/><path class="{k}" stroke="{s.c['over']}" d="{pic[i]}"/></g>')
         r_ = s.cls([(0, "opacity:0;transform:scale(1)"), (t0, "opacity:0;transform:scale(1)"), (t0 + .1, "opacity:.6;transform:scale(1)"), (t0 + 1.3, "opacity:0;transform:scale(1.55)"), (T, "opacity:0;transform:scale(1.55)")], "ease-out", "transform-box:fill-box;transform-origin:center;")
         s.css += "@keyframes spin{to{transform:rotate(360deg)}}.spin{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}"
-        s.add(f'<circle class="{r_}" opacity="0" cx="{cx}" cy="{cy}" r="44" fill="none" stroke="{INK}" stroke-width="2"/><circle cx="{cx}" cy="{cy}" r="44" fill="{INK}"/><g class="spin"><circle cx="{cx}" cy="{cy}" r="21" fill="none" stroke="{WHITE}" stroke-width="5" pathLength="100" stroke-dasharray="22 11.333"/></g><circle cx="{cx}" cy="{cy}" r="6" fill="{WHITE}"/>')
+        s.add(f'''<circle class="{r_}" opacity="0" cx="{cx}" cy="{cy}" r="44" fill="none" stroke="{s.c['ink']}" stroke-width="2"/><circle cx="{cx}" cy="{cy}" r="44" fill="{s.c['ink']}"/><g class="spin"><circle cx="{cx}" cy="{cy}" r="21" fill="none" stroke="{s.c['over']}" stroke-width="5" pathLength="100" stroke-dasharray="22 11.333"/></g><circle cx="{cx}" cy="{cy}" r="6" fill="{s.c['over']}"/>''')
 
     def dash(s, t0):            # 244 x 190
         s.card(0, 0, 244, 190); s.add(f'<path d="M42 0V190" stroke="{LINE}" stroke-width="1.5"/>'); s.box(13, 14, 16, 16, INK, rx=5)
@@ -222,69 +212,66 @@ class Scene(Svg):
         for i in range(4): s.box(58, 102 + i * 20, 172, 14, "#f2f2f2", rx=5); s.box(65, 106 + i * 20, [54, 70, 44, 62][i], 6, MID, rx=3); s.box(196, 106 + i * 20, 26, 6, SOFT, rx=3)
         k = s.lit(t0 + .6, 13); s.box(58, 162, 172, 14, INK, rx=5, cls=k); s.add(f'<g class="{k}">'); s.box(65, 166, 62, 6, WHITE, rx=3); s.box(196, 166, 26, 6, WHITE, rx=3); s.add("</g>")
 
-def build(mobile):
+def build(theme, mobile):
     W, H = (MW, 1318) if mobile else (840, 720)
-    s = Scene(W, H, "light", "Animated diagram: a tap in a web page and a phone app passes the API checks, is stored in the database, runs through an automated flow and updates a business dashboard")
-    s.add(f'<rect width="{W}" height="{H}" rx="{12 if mobile else 16}" fill="{PANEL}"/>')
+    s = Scene(W, H, theme, "Animated diagram: a tap in a web page and a phone app passes the API checks, is stored in the database, runs through an automated flow and updates a business dashboard")
+    s.css = "@keyframes data{to{stroke-dashoffset:-25}}.data{animation:data 1.6s linear infinite}"
     if mobile:
-        z = 16.5
+        s.crop = (17, 20, 286, 1274); z = 16.5
         s.wire("M172 240V496", 1.4, 2.8, 8); s.wire("M250 448V496", 2.4, 3, 40); s.wire("M284 586V662", 5.2, 5.9, 30); s.wire("M250 770V890Q250 922 204 926", 7.4, 8.4, 14); s.wire("M204 958H268Q296 958 296 986V1086", 9.2, 10.2, 14)
         s.tag(20, 38, ["Web Applications"], .4, 3, z); s.at(20, 62, .92); s.web(); s.end()
         s.tag(20, 318, ["Mobile", "Applications"], 1, 3.6, z); s.at(192, 262, .95); s.phone(); s.end()
-        s.box(23, 501, 280, 92, "#e6e6e6", rx=18); s.box(18, 496, 280, 90, WHITE, LINE, 18); s.wire("M30 541H286", 2.9, 5.2, 10); s.gates([78, 158, 238], 541, 3.3); s.tag(20, 470, ["Backend & APIs"], 2.9, 5.4, z)
+        s.box(18, 496, 280, 90, WHITE, LINE, 18); s.wire("M30 541H286", 2.9, 5.2, 10, True); s.gates([78, 158, 238], 541, 3.3); s.tag(20, 470, ["Backend & APIs"], 2.9, 5.4, z)
         s.tag(20, 636, ["Data & Database Systems"], 5.6, 8.4, z); s.tables([(18, 670, 3), (114, 680, 4), (210, 662, 4)], 90, 5.9)
         s.tag(20, 826, ["Workflow Automation", "& System Integration"], 8.2, 10.6, z); s.hub(160, 942, [(48, 890), (48, 994)], 8.3)
         s.tag(20, 1062, ["Business & Internal Systems"], 10, 13, z); s.at(24, 1086, 1.08); s.dash(10.1); s.end()
     else:
-        z = 18
+        s.crop = (37, 16, 779, 676); z = 18
         s.wire("M150 280V348", 1.4, 2.6, 34); s.wire("M432 282V314H200V348", 2.4, 3.2, 16); s.wire("M392 440V536", 5.2, 6, 24); s.wire("M448 598H636", 7.4, 8.3, 18); s.wire("M712 574C760 552 772 500 772 440V280", 9.2, 10.2, 14)
         s.tag(38, 52, ["Web Applications"], .4, 3, z); s.at(38, 84); s.web(); s.end()
         s.tag(381, 34, ["Mobile", "Applications"], 1, 3.6, z); s.at(380, 82); s.phone(); s.end()
         s.tag(562, 52, ["Business & Internal Systems"], 10, 13, 17); s.at(562, 84); s.dash(10.1); s.end()
-        s.box(43, 355, 470, 92, "#e6e6e6", rx=20); s.box(38, 348, 470, 92, WHITE, LINE, 20); s.wire("M226 394H492", 2.9, 5.2, 10); s.gates([276, 360, 444], 394, 3.3); s.tag(62, 396, ["Backend & APIs"], 2.9, 5.4, z)
+        s.box(38, 348, 470, 92, WHITE, LINE, 20); s.wire("M226 394H492", 2.9, 5.2, 10, True); s.gates([276, 360, 444], 394, 3.3); s.text(62, 396, "Backend & APIs", "displaymid", z, INK)
         s.tag(38, 500, ["Data & Database Systems"], 5.6, 8.4, z); s.tables([(38, 532, 4), (184, 546, 5), (330, 536, 5)], 118, 6)
         s.tag(552, 420, ["Workflow Automation", "& System Integration"], 8.2, 10.6, z); s.hub(676, 592, [(560, 520), (560, 664), (790, 660)], 8.3)
-    s.save(f"build{'-m' if mobile else ''}")
+    s.save(f"build{'-m' if mobile else ''}-{theme}")
 
-# ---------- how I work: the order itself, large, with one drawing that follows it ----------
+# ---------- how I work: three large lines of type, each resting on one line that behaves the way it says ----------
+WORK = [("correct", ("Correctness", "first")), ("clear", ("Clarity", "second")), ("fast", ("Performance", "with purpose"))]
+def wave(W, y, amp, n, phase=0):
+    """A sine line that is flat at both ends, so it can settle into a straight one."""
+    q = [(x, y + amp * math.sin(math.pi * x / W) * math.sin(2 * math.pi * n * x / W + phase)) for x in range(0, W + 1, 8)]
+    return "M" + "L".join(f"{x} {v:.1f}" for x, v in q)
 def work(theme, mobile):
-    W, H = (MW, 400) if mobile else (840, 372)
-    bg, fg, hi, lo, dim = ("#f4f4f4", "#171717", "#ffffff", "#c4c4c4", "#a9a9a9") if theme == "dark" else ("#1b1b1b", "#f4f4f4", "#4d4d4d", "#0c0c0c", "#6f6f6f")
-    s = Svg(W, H, theme, "Correct first. Clear second. Fast third.")
-    D = 12; on = lambda i: "0%,30%{opacity:1}34%,96%{opacity:VAR}100%{opacity:1}" if i == 0 else f"0%,{i*33.3:.1f}%{{opacity:VAR}}{i*33.3+4:.1f}%,{i*33.3+30:.1f}%{{opacity:1}}{min(i*33.3+34, 99.9):.1f}%,100%{{opacity:VAR}}"
-    s.css = "@keyframes fold{to{transform:translateX(var(--w))}}.fold{animation:fold 14s linear infinite}"
-    for i in range(3): s.css += f"@keyframes st{i}{{{on(i).replace('VAR', '.34')}}}.st{i}{{animation:st{i} {D}s ease-in-out infinite}}@keyframes gr{i}{{{on(i).replace('VAR', '0')}}}.gr{i}{{animation:gr{i} {D}s ease-in-out infinite}}"
-    s.defs.append(f'<linearGradient id="fo"><stop offset="0" stop-color="{hi}" stop-opacity="0"/><stop offset=".42" stop-color="{hi}" stop-opacity=".75"/><stop offset=".55" stop-color="{lo}" stop-opacity=".3"/><stop offset="1" stop-color="{lo}" stop-opacity="0"/></linearGradient><clipPath id="band"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath>')
-    P = W * .75
-    s.add(f'<g clip-path="url(#band)"><rect width="{W}" height="{H}" fill="{bg}"/><g class="fold" style="--w:{P:.0f}px">' + "".join(f'<rect x="{i*P:.0f}" width="{P*.95:.0f}" height="{H}" transform="skewX(-20)" fill="url(#fo)"/>' for i in range(-2, 3)) + "</g></g>")
-    for i, a in enumerate(("Correct first.", "Clear second.", "Fast third.")): s.text(19 if mobile else 38, (56 + i * 46) if mobile else (112 + i * 92), a, "display", 34 if mobile else 68, fg, cls=f"st{i}")
-    cx, cy, k = (160, 292, 1) if mobile else (708, 186, 1.12)
-    s.add(f'<g transform="translate({cx} {cy}) scale({k})" fill="none" stroke="{fg}">')
-    # correct: two answers slide until they are the same answer
-    s.css += f"@keyframes ca{{0%,3%{{transform:translateX(-38px)}}16%,34%{{transform:none}}100%{{transform:translateX(-38px)}}}}@keyframes cb{{0%,3%{{transform:translateX(38px)}}16%,34%{{transform:none}}100%{{transform:translateX(38px)}}}}.ca{{animation:ca {D}s {EASE} infinite}}.cb{{animation:cb {D}s {EASE} infinite}}@keyframes ck{{0%,17%{{stroke-dashoffset:100}}23%,100%{{stroke-dashoffset:0}}}}.ck{{animation:ck {D}s ease-out infinite}}"
-    s.add(f'<g class="gr0" stroke-width="5"><circle class="ca" r="46" stroke="{dim}"/><circle class="cb" r="46"/><path class="ck" pathLength="100" stroke-dasharray="100 100" d="M-19 1l13 13 26-28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>')
-    # clear: crossed lines come to rest side by side
-    s.add('<g class="gr1" opacity="0" stroke-width="6" stroke-linecap="round">')
-    for i, (rot, dy) in enumerate([(52, 34), (-38, 14), (71, -6), (-64, 8), (28, -30)]):
-        y = -52 + i * 26
-        s.css += f"@keyframes l{i}{{0%,36%{{transform:translateY({dy}px) rotate({rot}deg)}}50%,100%{{transform:none}}}}.l{i}{{transform-box:fill-box;transform-origin:center;animation:l{i} {D}s {EASE} infinite}}"
-        s.add(f'<path class="l{i}" d="M-62 {y}H62.01" {"stroke=" + chr(34) + dim + chr(34) if i % 2 else ""}/>')
-    s.add("</g>")
-    # fast: the same lines, now that they are straight, can run
-    s.css += "@keyframes run{to{stroke-dashoffset:-100}}"
-    s.add('<g class="gr2" opacity="0" stroke-width="6" stroke-linecap="round">')
-    for i, (d, sp) in enumerate([(34, 1.1), (52, .8), (24, .65), (44, .9), (30, .7)]):
-        y = -52 + i * 26; s.add(f'<path d="M-62 {y}H62" stroke="{dim}" stroke-opacity=".35"/><path style="animation:run {sp}s linear infinite" pathLength="100" stroke-dasharray="{d} {100-d}" d="M-62 {y}H62"/>')
-    s.add("</g></g>"); s.save(f"work{'-m' if mobile else ''}-{theme}")
+    for i, (key, (a, b)) in enumerate(WORK):
+        size = 316 / width("Performance" if key == "fast" else "Correctness", "display", 1) if mobile else 840 / width("Performance with purpose", "display", 1); W, H = (MW, 164) if mobile else (840, 132); D = 9
+        s = Svg(W, H, theme, f"{a} {b}"); y = H - 28
+        s.text(W, 13, f"0{i+1}", "mono", 15, "mid", anchor="end")
+        if mobile: s.text(-2, 53, a, "display", size); s.text(-1, 96, b, "display", size, "mid")
+        else: s.text(-2, 60, a, "display", size); s.text(-2 + width(a + " ", "display", size), 60, b, "display", size, "mid")
+        ink, mid = s.c["ink"], s.c["mid"]; st = lambda d, c, w, extra="": s.add(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" vector-effect="non-scaling-stroke" {extra}/>')
+        if key == "correct":      # two answers become the same answer
+            s.css += f"@keyframes m{{0%,8%{{transform:none}}45%,88%{{transform:scaleY(.004)}}100%{{transform:none}}}}.m{{transform-origin:0 {y}px;animation:m {D}s {EASE} infinite}}"
+            st(wave(W, y, 22, 1.5), mid, 3.5, 'class="m"'); st(wave(W, y, -22, 1.5), ink, 3.5, 'class="m"')
+        elif key == "clear":      # a tangle comes to rest as three plain lines
+            for q, (n, ph) in enumerate([(7, 0), (5, 1.8), (9, 3.4)]):
+                yy = y + (q - 1) * 11
+                s.css += f"@keyframes c{q}{{0%,{6+q*4}%{{transform:none}}{46+q*5}%,88%{{transform:scaleY(.004)}}100%{{transform:none}}}}.c{q}{{transform-origin:0 {yy}px;animation:c{q} {D}s {EASE} infinite}}"
+                st(wave(W, yy, (15, 12, 14)[q], n / (2.5 if mobile else 1), ph), [ink, mid, ink][q], 3, f'class="c{q}"')
+        else:                     # now that it is straight, it can run
+            s.css += "@keyframes run{to{stroke-dashoffset:-100}}"
+            for q, (d, sp) in enumerate([(22, 1.5), (34, 1.05), (16, .8)]):
+                l = f"M0 {y+(q-1)*11}H{W}"; st(l, s.c["wire"], 3); st(l, ink, 3, f'pathLength="100" stroke-dasharray="{d} {100-d}" style="animation:run {sp}s linear infinite"')
+        s.save(f"work-{key}{'-m' if mobile else ''}-{theme}")
 
-# ---------- tech stack: each group is one line of large logos, joined by the same travelling light ----------
+# ---------- tech stack: one small file per logo, so every name stays real text in the README ----------
 STACK = {
-    "languages": [("dart", "Dart"), ("php", "PHP"), ("javascript", "JavaScript"), ("python", "Python"), ("html5", "HTML"), ("css3", "CSS")],
-    "frontend": [("flutter", "Flutter"), ("react", "React"), ("threejs", "Three.js"), ("vitejs", "Vite"), ("framer", "Framer Motion"), ("maplibre", "MapLibre")],
+    "languages": [("dart", "Dart"), ("javascript", "JavaScript"), ("php", "PHP"), ("python", "Python"), ("html5", "HTML"), ("css3", "CSS")],
+    "frontend": [("flutter", "Flutter"), ("react", "React"), ("threejs", "Three.js"), ("maplibre", "MapLibre"), ("vitejs", "Vite"), ("framer", "Framer Motion")],
     "backend": [("laravel", "Laravel"), ("nodejs", "Node.js"), ("express", "Express"), ("firebase", "Firebase"), ("jwt", "JSON Web Tokens")],
-    "databases": [("microsoftsqlserver", "SQL Server"), ("postgresql", "PostgreSQL"), ("mysql", "MySQL"), ("mongodb", "MongoDB")],
-    "ai": [("claudecode", "Claude Code"), ("githubcopilot", "GitHub Copilot"), ("chatgpt", "ChatGPT"), ("deepseek", "DeepSeek"), ("opencode", "OpenCode")],
-    "tools": [("git", "Git"), ("github", "GitHub"), ("githubactions", "GitHub Actions"), ("vscode", "VS Code"), ("postman", "Postman"), ("npm", "npm")],
+    "databases": [("microsoftsqlserver", "SQL Server"), ("mysql", "MySQL"), ("postgresql", "PostgreSQL"), ("mongodb", "MongoDB")],
+    "tools": [("git", "Git"), ("githubactions", "GitHub Actions"), ("github", "GitHub"), ("vscode", "VS Code"), ("postman", "Postman"), ("npm", "npm")],
+    "ai": [("claudecode", "Claude Code"), ("chatgpt", "ChatGPT"), ("deepseek", "DeepSeek"), ("opencode", "OpenCode"), ("githubcopilot", "GitHub Copilot")],
 }
 BOUNDS = json.loads((ROOT / "logos" / "bounds.json").read_text())   # painted area of each logo, 0 to 1
 def logo(s, key, cx, cy, size):
@@ -301,41 +288,23 @@ def logo(s, key, cx, cy, size):
     tx, ty = cx - (x0 + w / 2) * vb[2] * k, cy - (y0 + h / 2) * vb[3] * k
     s.add(f'<g transform="translate({tx:.2f} {ty:.2f}) scale({k:.5f})" fill="{s.c["ink"]}">{inner}</g>')
 
-def stack(mobile):
-    for g, (key, items) in enumerate(STACK.items()):
-        n = len(items); cols = (2 if n == 4 else 3) if mobile else n
-        W, tile, size = (MW, 72, 40) if mobile else (840, 96, 56)
-        rows = math.ceil(n / cols); H = 16 + rows * 112 if mobile else 176
-        s = Svg(W, H, "light", ", ".join(b for _, b in items)); s.add(f'<rect width="{W}" height="{H}" rx="{12 if mobile else 16}" fill="{PANEL}"/>')
-        pts = []
-        for i in range(n):
-            r_, c = divmod(i, cols); inrow = min(cols, n - r_ * cols)
-            if mobile: pts.append((W / 2 + (c - (inrow - 1) / 2) * 100, 14 + 112 * r_ + tile / 2))
-            else:
-                pitch = min(150, (W - 60) / n); pts.append((W / 2 + (i - (n - 1) / 2) * pitch, 74 + (9 if (i + g) % 2 else -9)))
-        for r_ in range(rows):      # the line the logos sit on
-            q = pts[r_ * cols:(r_ + 1) * cols]; d = f"M0 {q[0][1]}H{q[0][0]}" + "".join(f"C{(a[0]+b[0])/2} {a[1]} {(a[0]+b[0])/2} {b[1]} {b[0]} {b[1]}" for a, b in zip(q, q[1:])) + f"H{W}"
-            s.add(f'<path d="{d}" fill="none" stroke="#d6d6d6" stroke-width="2"/><path class="go" style="animation-delay:{g*.6+r_*.5:.1f}s" pathLength="100" d="{d}" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 200" stroke-dashoffset="9"/>')
-        s.css = "@keyframes go{0%{stroke-dashoffset:9}50%,100%{stroke-dashoffset:-101}}.go{animation:go 7s cubic-bezier(.4,0,.6,1) infinite}@keyframes lift{0%,34%,100%{transform:none}14%{transform:translateY(-5px)}}@keyframes edge{0%,36%,100%{opacity:0}14%{opacity:1}}"
-        for i, ((k, name), (x, y)) in enumerate(zip(items, pts)):
-            r_ = i // cols; dl = g * .6 + r_ * .5 + 3.5 * (x / W) * .92 - .55
-            s.add(f'<g style="animation:lift 7s ease-in-out {dl:.2f}s infinite"><rect x="{x-tile/2:.1f}" y="{y-tile/2+5:.1f}" width="{tile}" height="{tile}" rx="{tile*.26:.1f}" fill="#e4e4e4"/><rect x="{x-tile/2:.1f}" y="{y-tile/2:.1f}" width="{tile}" height="{tile}" rx="{tile*.26:.1f}" fill="#fff" stroke="#dedede"/>'
-                  f'<rect opacity="0" style="animation:edge 7s ease-in-out {dl:.2f}s infinite" x="{x-tile/2:.1f}" y="{y-tile/2:.1f}" width="{tile}" height="{tile}" rx="{tile*.26:.1f}" fill="none" stroke="{INK}" stroke-width="2"/>')
-            logo(s, k, x, y, size * .9); s.add("</g>")
-            s.text(x, y + tile / 2 + (22 if mobile else 0), name, "bodymed", 12, INK, anchor="middle") if mobile else s.text(x, 158, name, "bodymed", 15, INK, anchor="middle")
-        s.save(f"stack-{key}{'-m' if mobile else ''}")
-
-ICONS = {
-    "portfolio": '<circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c3 3 4 6 4 9.500s-1 6.500-4 9.500c-3-3-4-6-4-9.500s1-6.500 4-9.500z"/>',
-    "linkedin": '<rect x="2.500" y="2.500" width="19" height="19" rx="4"/><path d="M7.500 10.500v6M7.500 7.300v.01M11.500 16.500v-6M11.500 13c0-3 5-3.600 5 0v3.500"/>',
-    "email": '<rect x="2.500" y="4.500" width="19" height="15" rx="3.500"/><path d="M3.500 7l8.500 6 8.500-6"/>',
-}
-def icons(theme):
-    for k, d in ICONS.items():
-        s = Svg(24, 24, theme, ""); s.add(f'<g fill="none" stroke="{s.c["ink"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{d}</g>'); s.save(f"icon-{k}-{theme}")
+INKED = {"threejs", "express", "framer", "github", "githubcopilot", "chatgpt", "opencode", "jwt", "mysql"}
+def stack():
+    """A slow lift passes from logo to logo through the whole list. A second file is written only where the logo is black."""
+    # on a phone the README swaps in the wide, empty one between pairs: it fills a line, so a logo never parts from its name
+    for n, w in (("gap", 10), ("gap-m", 600)): (OUT / "tech").mkdir(exist_ok=True); (OUT / "tech" / f"{n}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="1"/>')
+    i = 0
+    for items in STACK.values():
+        for key, name in items:
+            art = {}
+            for th in ("light", "dark"):
+                s = Svg(56, 56, th, name); s.css = f"@keyframes u{{0%,14%,100%{{transform:none}}7%{{transform:translateY(-6px)}}}}.u{{animation:u 7s ease-in-out {i*.12:.2f}s infinite}}"
+                s.add('<g class="u">'); logo(s, key, 28, 30, 41); s.add("</g>"); art[th] = "".join(s.body)
+                if th == "light" or key in INKED: s.save(f"tech/{key}{'-dark' if th == 'dark' else ''}")
+            i += 1
 
 if __name__ == "__main__":
-    for f in OUT.glob("*.svg"): f.unlink()
-    for m in (False, True): hero(m); build(m); stack(m)
+    for f in OUT.rglob("*.svg"): f.unlink()
+    stack()
     for th in THEMES:
-        ending(th); icons(th); work(th, False); work(th, True)
+        for m in (False, True): hero(th, m); build(th, m); work(th, m)

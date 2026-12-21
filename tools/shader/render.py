@@ -10,10 +10,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "frames"; OUT.mkdir(exist_ok=True)
 FONT = str(HERE.parent / "fonts" / "display.ttf")
 # css size, output scale, frames, quality, relief, units of noise per height, how hard the name presses in
-SETS = {   # name: where the letters press into the surface; edge: soft edges (sides, top, bottom), no frame at all
-    "hero": dict(w=840, h=440, k=1.1, n=36, q=42, relief=1.5, view=2.3, press=.14, name=(40, 114.3, 38)),
-    "hero-m": dict(w=320, h=290, k=1.7, n=36, q=42, relief=1.5, view=2.2, press=.11, name=(20, 42.4, 24)),
-    "end": dict(w=840, h=150, k=1.1, n=24, q=38, relief=1.5, view=.95, press=0, name=None, edge=(.22, .55, .22)),
+SETS = {   # name: where the letters press into the surface; edge: how far in it dissolves (sides, top, bottom); calm: where the role is typed
+    "hero": dict(w=840, h=410, k=1.1, n=36, q=42, relief=1.5, view=2.0, press=.14, name=(0, 122.4, 12), edge=(.10, .16, .34), calm=(.27, .80, .34, .11)),
+    "hero-m": dict(w=320, h=262, k=1.7, n=36, q=42, relief=1.5, view=2.1, press=.11, name=(0, 46.6, 10), edge=(.10, .14, .30), calm=(.42, .74, .55, .16)),
+    "screen": dict(w=126, h=84, k=1.7, n=24, q=45, relief=1.5, view=1.5, press=0, name=None),
 }
 JS_INIT = """([src,w,h,tex])=>{const c=document.getElementById('c');c.width=w;c.height=h;const g=window.g=c.getContext('webgl',{preserveDrawingBuffer:true});
 g.getExtension('OES_texture_float');g.getExtension('OES_texture_float_linear');g.viewport(0,0,w,h);
@@ -38,7 +38,9 @@ def edges(s, size):
     """The liquid has no frame: it dissolves into the page on every side."""
     w, h = size; x, y = np.linspace(0, 1, w), np.linspace(0, 1, h); a, b, c = s["edge"]
     st = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
-    return st(np.minimum(x, 1 - x) / a)[None, :] * (st(y / b) * st((1 - y) / c))[:, None]
+    m = st(np.minimum(x, 1 - x) / a)[None, :] * (st(y / b) * st((1 - y) / c))[:, None]
+    cx, cy, rx, ry = s["calm"]
+    return m * (1 - .9 * np.exp(-(((x[None, :] - cx) / rx) ** 4 + ((y[:, None] - cy) / ry) ** 4)))
 
 if __name__ == "__main__":
     src = (HERE / "liquid.glsl").read_text()
@@ -52,6 +54,6 @@ if __name__ == "__main__":
                 raw = g.evaluate(JS_DRAW, [i / s["n"], {k: s[k] for k in ("relief", "view", "press")}])
                 im = Image.open(io.BytesIO(base64.b64decode(raw.split(",")[1]))).convert("L").resize(size, Image.LANCZOS)
                 v = np.asarray(im, float)
-                v = 255 - np.clip(v * 1.12 - 5, 0, 255) * edges(s, size) * .86 if "edge" in s else 244 - v * .70      # ink on white, or soft grey on off-white
+                v = 255 - np.clip(v * 1.12 - 5, 0, 255) * edges(s, size) * .86 if "edge" in s else np.clip(v * 1.15 + 14, 0, 255)      # ink on white, or light on black
                 f = OUT / f"{key}-{i:02}.webp"; Image.fromarray(v.astype("uint8")).convert("RGB").save(f, "WEBP", quality=s["q"], method=6); total += f.stat().st_size
             print(key, total // 1024, "KB", flush=True); g.close()
