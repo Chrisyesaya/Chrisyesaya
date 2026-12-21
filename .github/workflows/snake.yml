@@ -20,10 +20,7 @@ jobs:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             dist/github-snake.svg?color_snake=#1a1a1a&color_dots=#ebebeb,#c9c9c9,#9a9a9a,#666666,#2e2e2e
-      - uses: actions/checkout@v4
-        with:
-          path: src
-      - run: python3 src/tools/snake_sheet.py dist/github-snake.svg dist/github-snake-sheet.svg
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#edebe6&color_dots=#1c2026,#45464a,#74736f,#a5a39e,#d6d4cf
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output
