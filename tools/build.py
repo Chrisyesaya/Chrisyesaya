@@ -195,19 +195,21 @@ def machine(kind):
             for k, c in enumerate(["#7fd1b9", GOLD, ORANGE]): s.css += f"@keyframes l{i}{k}{{0%{{opacity:1}}{30+k*13}%{{opacity:.15}}{60+i*9}%{{opacity:1}}}}.l{i}{k}{{animation:l{i}{k} {.8+.35*k+.2*i:.2f}s step-end infinite}}"; bit(15 + k * 3, y + 4, 2, 2, c, f"l{i}{k}")
         db = art(["..oooooooo..", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", "..oooooooo.."], {"o": GOLD}); s.image(db, 46, 22)
         for k in range(3): s.css += f"@keyframes g{k}{{0%{{transform:none;opacity:1}}90%{{transform:translate({6*P}px,0);opacity:1}}91%,100%{{opacity:0}}}}.g{k}{{animation:g{k} 1.2s steps(6) {k*.4:.1f}s infinite}}"; bit(40, 25 + k * 4, 1, 1, "#7fd1b9", f"g{k}")
-    s.text(W * P / 2, 49 * P + 12, {"web": "Web", "mobile": "Mobile", "backend": "Backend"}[kind], "pixel", 38, CREAM, "middle"); s.save(f"build-{kind}")
+    s.text(W * P / 2, 49 * P + 12, {"web": "Web", "mobile": "Mobile", "backend": "Backend"}[kind], "pixel", 38, CREAM, "middle"); s.save(f"build-{kind}"); s.h += 12; s.save(f"build-{kind}-m")      # on a phone the text sits below, so it needs a little air
 
-# ---------- tech stack: one tile per logo, in the colours of its brand ----------
-STACK = """flutter dart laravel php javascript react vitejs threejs framer html5 css3 python nodejs express
-microsoftsqlserver postgresql mysql mongodb firebase maplibre git github githubactions vscode postman claudecode githubcopilot chatgpt""".split()
+# ---------- tech stack: one tile per logo, in the colours of its brand, with its name underneath ----------
+STACK = dict(dart="Dart", php="PHP", javascript="JavaScript", python="Python", html5="HTML", css3="CSS", flutter="Flutter", react="React", vitejs="Vite", framer="Framer Motion", threejs="Three.js", maplibre="MapLibre",
+    laravel="Laravel", nodejs="Node.js", express="Express", firebase="Firebase", jwt="JWT", microsoftsqlserver="SQL Server", postgresql="PostgreSQL", mysql="MySQL", mongodb="MongoDB",
+    git="Git", github="GitHub", githubactions="GitHub Actions", vscode="VS Code", postman="Postman", npm="npm", claudecode="Claude Code", githubcopilot="GitHub Copilot", chatgpt="ChatGPT", deepseek="DeepSeek", opencode="OpenCode")
 BOUNDS = json.loads((ROOT / "logos" / "bounds.json").read_text())   # painted area of each logo, 0 to 1
-def tile(key, i):
+def tile(key, name, i):
     raw = (ROOT / "logos" / f"{key}.svg").read_text(); vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', raw).group(1).split()]
     inner = re.sub(r"<title>.*?</title>", "", re.search(r"<svg[^>]*>(.*)</svg>", raw, re.S).group(1)).replace("xlink:href", "href")
     if key == "mysql": inner = re.sub("#00618a", "#6EC1E4", inner, flags=re.I)      # the brand teal, lifted for a dark tile
     x0, y0, x1, y1 = BOUNDS[key]; w, h = x1 - x0, y1 - y0; k = min(32 / math.sqrt(w * h), 38 / max(w, h)) / vb[2]
-    s = Svg(60, 60, key); s.css = f"@keyframes u{{0%,12%,100%{{transform:none}}6%{{transform:translateY(-5px)}}}}.u{{animation:u 6s ease-in-out {i*.11:.2f}s infinite}}"
-    s.add(f'<rect width="60" height="60" rx="13" fill="{NAVY}"/><g class="u"><g transform="translate({30-(x0+w/2)*vb[2]*k:.2f} {30-(y0+h/2)*vb[3]*k:.2f}) scale({k:.5f})" fill="{CREAM}">{inner}</g></g>'); s.save(f"tech/{key}")
+    s = Svg(132, 92, name); s.css = f"@keyframes u{{0%,12%,100%{{transform:none}}6%{{transform:translateY(-5px)}}}}.u{{animation:u 6s ease-in-out {i*.1:.2f}s infinite}}"
+    s.add(f'<rect width="132" height="92" rx="12" fill="{NAVY}"/><g class="u"><g transform="translate({66-(x0+w/2)*vb[2]*k:.2f} {36-(y0+h/2)*vb[3]*k:.2f}) scale({k:.5f})" fill="{CREAM}">{inner}</g></g>')
+    s.text(66, 79, name, "pixel", min(23, 23 * 116 / width(name, "pixel", 23)), CREAM, "middle"); s.save(f"tech/{key}")
 
 # ---------- links ----------
 def button(name, label, icon):
@@ -219,7 +221,7 @@ if __name__ == "__main__":
     shutil.rmtree(OUT, ignore_errors=True)
     scene(False); scene(True)
     for k in ("web", "mobile", "backend"): machine(k)
-    for i, k in enumerate(STACK): tile(k, i)
+    for i, (k, n) in enumerate(STACK.items()): tile(k, n, i)
     button("portfolio", "Portfolio", ["...xxxx...", ".xx.xx.xx.", ".x..xx..x.", "xxxxxxxxxx", "x...xx...x", "x...xx...x", "xxxxxxxxxx", ".x..xx..x.", ".xx.xx.xx.", "...xxxx..."])
     button("linkedin", "LinkedIn", ["xx........", "xx........", "..........", "xx.xx.xxx.", "xx.xxxxxxx", "xx.xxx..xx", "xx.xx...xx", "xx.xx...xx", "xx.xx...xx", "xx.xx...xx"])
     button("email", "Email", ["xxxxxxxxxxxx", "xx........xx", "x.x......x.x", "x..x....x..x", "x...x..x...x", "x....xx....x", "x..........x", "x..........x", "xxxxxxxxxxxx"])

@@ -9,47 +9,98 @@ Now building internal systems at <b>PT Gaya Makmur Tractors</b>, Jakarta.</p>
 <a href="mailto:christopher.yesayas@gmail.com"><img src="./assets/link-email.svg" height="44" alt="Email"></a>
 </p>
 
-<h3 align="center">What I build</h3>
+### About me
 
-<p align="center">
-<picture><source media="(min-width: 601px) and (max-width: 1279px)" srcset="./assets/build-web.svg 1.55x"><img src="./assets/build-web.svg" alt="Web apps"></picture>
-<picture><source media="(min-width: 601px) and (max-width: 1279px)" srcset="./assets/build-mobile.svg 1.55x"><img src="./assets/build-mobile.svg" alt="Mobile apps"></picture>
-<picture><source media="(min-width: 601px) and (max-width: 1279px)" srcset="./assets/build-backend.svg 1.55x"><img src="./assets/build-backend.svg" alt="Backend systems"></picture>
+I like the whole path of a feature: the screen someone taps, the API that answers, and the query that has to be right. Most of my days go into systems a team opens in the morning and keeps open until they go home, so small things matter a lot. A number has to match on every page. A list has to load when the data gets big. A button has to make sense to someone who is busy.
+
+I usually start by watching how people already work, find the step that slows them down, and build the simplest thing that fixes it.
+
+### What I build
+
+<picture><source media="(max-width: 600px)" srcset="./assets/build-web-m.svg"><source media="(min-width: 601px)" srcset="./assets/build-web.svg 1.3x"><img align="left" src="./assets/build-web.svg" alt=""></picture>
+
+**Web apps and internal systems**
+
+Dashboards, management systems and company tools that carry daily work. Every role signs in to its own view, and the layout holds up when real data arrives instead of sample data.
+
+<sub>Dashboards · Management systems · Role-based access · Responsive layouts</sub><br clear="both">
+
+<picture><source media="(max-width: 600px)" srcset="./assets/build-mobile-m.svg"><source media="(min-width: 601px)" srcset="./assets/build-mobile.svg 1.3x"><img align="left" src="./assets/build-mobile.svg" alt=""></picture>
+
+**Mobile apps**
+
+Cross-platform apps from one codebase, for people who are standing, moving and often working with one hand. Big targets, short flows, and clear feedback after every tap.
+
+<sub>Flutter · One codebase · Maps · REST API integration</sub><br clear="both">
+
+<picture><source media="(max-width: 600px)" srcset="./assets/build-backend-m.svg"><source media="(min-width: 601px)" srcset="./assets/build-backend.svg 1.3x"><img align="left" src="./assets/build-backend.svg" alt=""></picture>
+
+**Backend, databases and integration**
+
+APIs with authentication, validation and business rules in one place. Relational data that stays consistent as it grows, and automated flows that connect systems so nobody types the same thing twice.
+
+<sub>REST APIs · Query tuning · Workflow automation · System integration</sub><br clear="both">
+
+### Tech stack
+
+<p><b>Languages</b><br>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/dart.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/dart.svg 1.52x"><img src="./assets/tech/dart.svg" alt="Dart"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/php.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/php.svg 1.52x"><img src="./assets/tech/php.svg" alt="PHP"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/javascript.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/javascript.svg 1.52x"><img src="./assets/tech/javascript.svg" alt="JavaScript"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/python.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/python.svg 1.52x"><img src="./assets/tech/python.svg" alt="Python"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/html5.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/html5.svg 1.52x"><img src="./assets/tech/html5.svg" alt="HTML"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/css3.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/css3.svg 1.52x"><img src="./assets/tech/css3.svg" alt="CSS"></picture>
 </p>
 
-<h3 align="center">Tech stack</h3>
-
-<p align="center">
-<img src="./assets/tech/flutter.svg" width="52" alt="Flutter" title="Flutter">
-<img src="./assets/tech/dart.svg" width="52" alt="Dart" title="Dart">
-<img src="./assets/tech/laravel.svg" width="52" alt="Laravel" title="Laravel">
-<img src="./assets/tech/php.svg" width="52" alt="PHP" title="PHP">
-<img src="./assets/tech/javascript.svg" width="52" alt="JavaScript" title="JavaScript">
-<img src="./assets/tech/react.svg" width="52" alt="React" title="React">
-<img src="./assets/tech/vitejs.svg" width="52" alt="Vite" title="Vite">
-<img src="./assets/tech/threejs.svg" width="52" alt="Three.js" title="Three.js">
-<img src="./assets/tech/framer.svg" width="52" alt="Framer Motion" title="Framer Motion">
-<img src="./assets/tech/html5.svg" width="52" alt="HTML" title="HTML">
-<img src="./assets/tech/css3.svg" width="52" alt="CSS" title="CSS">
-<img src="./assets/tech/python.svg" width="52" alt="Python" title="Python">
-<img src="./assets/tech/nodejs.svg" width="52" alt="Node.js" title="Node.js">
-<img src="./assets/tech/express.svg" width="52" alt="Express" title="Express">
-<img src="./assets/tech/microsoftsqlserver.svg" width="52" alt="SQL Server" title="SQL Server">
-<img src="./assets/tech/postgresql.svg" width="52" alt="PostgreSQL" title="PostgreSQL">
-<img src="./assets/tech/mysql.svg" width="52" alt="MySQL" title="MySQL">
-<img src="./assets/tech/mongodb.svg" width="52" alt="MongoDB" title="MongoDB">
-<img src="./assets/tech/firebase.svg" width="52" alt="Firebase" title="Firebase">
-<img src="./assets/tech/maplibre.svg" width="52" alt="MapLibre" title="MapLibre">
-<img src="./assets/tech/git.svg" width="52" alt="Git" title="Git">
-<img src="./assets/tech/github.svg" width="52" alt="GitHub" title="GitHub">
-<img src="./assets/tech/githubactions.svg" width="52" alt="GitHub Actions" title="GitHub Actions">
-<img src="./assets/tech/vscode.svg" width="52" alt="VS Code" title="VS Code">
-<img src="./assets/tech/postman.svg" width="52" alt="Postman" title="Postman">
-<img src="./assets/tech/claudecode.svg" width="52" alt="Claude Code" title="Claude Code">
-<img src="./assets/tech/githubcopilot.svg" width="52" alt="GitHub Copilot" title="GitHub Copilot">
-<img src="./assets/tech/chatgpt.svg" width="52" alt="ChatGPT" title="ChatGPT">
+<p><b>Frontend &amp; mobile</b><br>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/flutter.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/flutter.svg 1.52x"><img src="./assets/tech/flutter.svg" alt="Flutter"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/react.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/react.svg 1.52x"><img src="./assets/tech/react.svg" alt="React"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/vitejs.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/vitejs.svg 1.52x"><img src="./assets/tech/vitejs.svg" alt="Vite"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/framer.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/framer.svg 1.52x"><img src="./assets/tech/framer.svg" alt="Framer Motion"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/threejs.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/threejs.svg 1.52x"><img src="./assets/tech/threejs.svg" alt="Three.js"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/maplibre.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/maplibre.svg 1.52x"><img src="./assets/tech/maplibre.svg" alt="MapLibre"></picture>
 </p>
 
-<h3 align="center">Contributions</h3>
+<p><b>Backend</b><br>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/laravel.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/laravel.svg 1.52x"><img src="./assets/tech/laravel.svg" alt="Laravel"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/nodejs.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/nodejs.svg 1.52x"><img src="./assets/tech/nodejs.svg" alt="Node.js"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/express.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/express.svg 1.52x"><img src="./assets/tech/express.svg" alt="Express"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/firebase.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/firebase.svg 1.52x"><img src="./assets/tech/firebase.svg" alt="Firebase"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/jwt.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/jwt.svg 1.52x"><img src="./assets/tech/jwt.svg" alt="JWT"></picture>
+</p>
+
+<p><b>Databases</b><br>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/microsoftsqlserver.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/microsoftsqlserver.svg 1.52x"><img src="./assets/tech/microsoftsqlserver.svg" alt="SQL Server"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/postgresql.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/postgresql.svg 1.52x"><img src="./assets/tech/postgresql.svg" alt="PostgreSQL"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/mysql.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/mysql.svg 1.52x"><img src="./assets/tech/mysql.svg" alt="MySQL"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/mongodb.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/mongodb.svg 1.52x"><img src="./assets/tech/mongodb.svg" alt="MongoDB"></picture>
+</p>
+
+<p><b>Tools</b><br>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/git.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/git.svg 1.52x"><img src="./assets/tech/git.svg" alt="Git"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/github.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/github.svg 1.52x"><img src="./assets/tech/github.svg" alt="GitHub"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/githubactions.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/githubactions.svg 1.52x"><img src="./assets/tech/githubactions.svg" alt="GitHub Actions"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/vscode.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/vscode.svg 1.52x"><img src="./assets/tech/vscode.svg" alt="VS Code"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/postman.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/postman.svg 1.52x"><img src="./assets/tech/postman.svg" alt="Postman"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/npm.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/npm.svg 1.52x"><img src="./assets/tech/npm.svg" alt="npm"></picture>
+</p>
+
+<p><b>AI, part of my daily work</b><br>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/claudecode.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/claudecode.svg 1.52x"><img src="./assets/tech/claudecode.svg" alt="Claude Code"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/githubcopilot.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/githubcopilot.svg 1.52x"><img src="./assets/tech/githubcopilot.svg" alt="GitHub Copilot"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/chatgpt.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/chatgpt.svg 1.52x"><img src="./assets/tech/chatgpt.svg" alt="ChatGPT"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/deepseek.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/deepseek.svg 1.52x"><img src="./assets/tech/deepseek.svg" alt="DeepSeek"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/tech/opencode.svg 1.48x"><source media="(max-width: 1279px)" srcset="./assets/tech/opencode.svg 1.52x"><img src="./assets/tech/opencode.svg" alt="OpenCode"></picture>
+</p>
+
+### How I work
+
+1. **Correct first.** A total is worked out in one place, so two screens never disagree. When something breaks, I look for where it starts, not where it shows.
+2. **Clear second.** Code should make sense to whoever opens it next, me included. If it needs a long explanation, it probably needs a simpler shape.
+3. **Fast third.** Once the answer is right, I measure, then fix what is actually slow.
+
+### Contributions
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg"><img src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg" width="100%" alt="A snake moving across my GitHub contribution graph"></picture></p>
+
+<p align="center">Have a role, a project or a question? <a href="mailto:christopher.yesayas@gmail.com"><b>Send me an email</b></a>, I'd love to hear about it.</p>
