@@ -19,11 +19,8 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg?color_snake=#171717&color_dots=#e3e3e3,#c6c6c6,#9a9a9a,#6a6a6a,#383838
-      - name: Set the snake on the same soft white panel as the rest of the page
-        run: |
-          sed -i 's|</desc>|</desc><rect x="-16" y="-32" width="100%" height="100%" rx="14" fill="#f4f4f4"/>|' dist/github-snake.svg
-          grep -q 'fill="#f4f4f4"' dist/github-snake.svg
+            dist/github-snake.svg?color_snake=#1a1a1a&color_dots=#ebebeb,#c9c9c9,#9a9a9a,#666666,#2e2e2e
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#f0f0f0&color_dots=#1f1f1f,#3f3f3f,#6b6b6b,#9a9a9a,#d0d0d0
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output
