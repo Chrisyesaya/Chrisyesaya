@@ -1,17 +1,19 @@
 """Renders liquid.glsl into the looping frames that build.py embeds. Only needed to change the look or motion.
-Needs Chrome plus: pip install playwright pillow numpy
+Needs Chrome plus: pip install playwright pillow numpy scipy fonttools
 Run: python tools/shader/render.py [set ...]"""
-import base64, io, pathlib, sys
+import base64, io, json, pathlib, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
+from scipy.ndimage import gaussian_filter
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "frames"; OUT.mkdir(exist_ok=True)
-# css size, output scale, frames, quality, relief, units of noise per height, soft edges (left/right, top, bottom)
-SETS = {
-    "hero": dict(w=840, h=330, k=1.1, n=36, q=38, relief=1.5, view=1.85, edge=(.16, .16, .42)),
-    "hero-m": dict(w=320, h=200, k=1.8, n=36, q=38, relief=1.5, view=1.7, edge=(.12, .14, .42)),
-    "end": dict(w=840, h=150, k=1.1, n=24, q=38, relief=1.5, view=.95, edge=(.22, .55, .22)),
+FONT = str(HERE.parent / "fonts" / "display.ttf")
+# css size, output scale, frames, quality, relief, units of noise per height, how hard the name presses in
+SETS = {   # name: where the letters press into the surface; edge: soft edges (sides, top, bottom), no frame at all
+    "hero": dict(w=840, h=440, k=1.1, n=36, q=42, relief=1.5, view=2.3, press=.14, name=(40, 114.3, 38)),
+    "hero-m": dict(w=320, h=290, k=1.7, n=36, q=42, relief=1.5, view=2.2, press=.11, name=(20, 42.4, 24)),
+    "end": dict(w=840, h=150, k=1.1, n=24, q=38, relief=1.5, view=.95, press=0, name=None, edge=(.22, .55, .22)),
 }
 JS_INIT = """([src,w,h,tex])=>{const c=document.getElementById('c');c.width=w;c.height=h;const g=window.g=c.getContext('webgl',{preserveDrawingBuffer:true});
 g.getExtension('OES_texture_float');g.getExtension('OES_texture_float_linear');g.viewport(0,0,w,h);
@@ -22,6 +24,15 @@ const s=atob(tex.d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s
 g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.LUMINANCE,tex.w,tex.h,0,g.LUMINANCE,g.FLOAT,new Float32Array(u.buffer));
 for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);}"""
 JS_DRAW = """([t,u])=>{const L=n=>g.getUniformLocation(P,n);g.uniform2f(L('uRes'),g.canvas.width,g.canvas.height);g.uniform1f(L('uT'),t);g.uniform2f(L('uView'),u.relief,u.view);g.uniform1f(L('uPress'),u.press);g.drawArrays(g.TRIANGLES,0,3);return g.canvas.toDataURL()}"""
+
+def meniscus(s):
+    a = np.zeros((s["h"], s["w"]))
+    if s["name"]:
+        x, size, y = s["name"]; im = Image.new("L", (s["w"] * 2, s["h"] * 2)); d = ImageDraw.Draw(im); f = ImageFont.truetype(FONT, size * 2)
+        for i, t in enumerate(("Christopher", "Yesaya")):
+            d.text((2 * (x - size * .045), 2 * (y + size * .73 + i * size * .98)), t, font=f, fill=255, anchor="ls")
+        a = gaussian_filter(np.asarray(im, float) / 255, size * .30)[::2, ::2]
+    return dict(d=base64.b64encode(a[::-1].astype("<f4").tobytes()).decode(), w=s["w"], h=s["h"])
 
 def edges(s, size):
     """The liquid has no frame: it dissolves into the page on every side."""
@@ -35,12 +46,12 @@ if __name__ == "__main__":
         b = p.chromium.launch(channel="chrome", args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
         for key in sys.argv[1:] or SETS:
             s = SETS[key]; g = b.new_page(); g.set_content("<canvas id=c></canvas>")
-            g.evaluate(JS_INIT, [src, s["w"] * 2, s["h"] * 2, dict(d=base64.b64encode(np.zeros(4, "<f4").tobytes()).decode(), w=2, h=2)])
-            size = round(s["w"] * s["k"]), round(s["h"] * s["k"]); total = 0; fade = edges(s, size)
+            g.evaluate(JS_INIT, [src, s["w"] * 2, s["h"] * 2, meniscus(s)])
+            size = round(s["w"] * s["k"]), round(s["h"] * s["k"]); total = 0
             for i in range(s["n"]):
-                raw = g.evaluate(JS_DRAW, [i / s["n"], {k: s[k] for k in ("relief", "view")} | {"press": 0}])
+                raw = g.evaluate(JS_DRAW, [i / s["n"], {k: s[k] for k in ("relief", "view", "press")}])
                 im = Image.open(io.BytesIO(base64.b64decode(raw.split(",")[1]))).convert("L").resize(size, Image.LANCZOS)
-                # ink on pure white, so on GitHub's light page the picture has no visible edge
-                ink = np.clip(np.asarray(im, float) * 1.12 - 5, 0, 255) * fade * .86
-                f = OUT / f"{key}-{i:02}.webp"; Image.fromarray((255 - ink).astype("uint8")).convert("RGB").save(f, "WEBP", quality=s["q"], method=6); total += f.stat().st_size
+                v = np.asarray(im, float)
+                v = 255 - np.clip(v * 1.12 - 5, 0, 255) * edges(s, size) * .86 if "edge" in s else 244 - v * .70      # ink on white, or soft grey on off-white
+                f = OUT / f"{key}-{i:02}.webp"; Image.fromarray(v.astype("uint8")).convert("RGB").save(f, "WEBP", quality=s["q"], method=6); total += f.stat().st_size
             print(key, total // 1024, "KB", flush=True); g.close()

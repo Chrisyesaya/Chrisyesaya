@@ -1,12 +1,6 @@
-<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/hero-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/hero-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg"><img alt="Abstract black and white liquid, moving slowly" src="./assets/hero-light.svg" width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="./assets/hero-m.svg"><img alt="Christopher Yesaya. Software Engineer, Web and Mobile Application Developer, Backend and API Developer, Full-Stack Developer. Jakarta, Indonesia" src="./assets/hero.svg" width="100%"></picture></p>
 
-# Christopher Yesaya
-
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/typing-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/typing-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/typing-dark.svg"><img alt="Software Engineer, Web and Mobile Application Developer, Backend and API Developer, Full-Stack Developer" src="./assets/typing-light.svg" height="34"></picture>
-
-Software engineer in Jakarta, building web apps, mobile apps and the backend systems that hold them together.
-
-## About Me
+### I'm Christopher Yesaya, a software engineer in Jakarta. I build web apps, mobile apps and the backend systems that hold them together.
 
 I like the whole path of a feature: the screen someone taps, the API that answers, and the query that has to be right. At **PT Gaya Makmur Tractors** I work on internal systems, the kind a team opens in the morning and keeps open all day.
 
@@ -14,67 +8,67 @@ That work shaped what I care about. Numbers should match on every page. A screen
 
 ## What I Build
 
-Most of my work falls into six areas, and a single system usually touches several of them.
+Most of my work falls into six areas, and one system can touch all of them. Here is a single tap, followed from the screen to the report.
 
-<p><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/mark-business-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/mark-business-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-business-dark.svg"><img alt="" src="./assets/mark-business-light.svg" align="left" width="58"></picture><strong>Business &amp; Internal Systems</strong><br>Dashboards, management systems and internal tools that carry a team's daily work, with every role seeing what it needs.<br clear="left"></p>
+<p><picture><source media="(max-width: 600px)" srcset="./assets/build-m.svg"><img alt="Animated diagram: a tap in a web page and a phone app passes the API checks, is stored in the database, runs through an automated flow and updates a business dashboard" src="./assets/build.svg" width="100%"></picture></p>
 
-<p><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/mark-web-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/mark-web-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-web-dark.svg"><img alt="" src="./assets/mark-web-light.svg" align="left" width="58"></picture><strong>Web Applications</strong><br>Responsive interfaces with a clear component structure, built to stay reliable when real people and real data arrive.<br clear="left"></p>
+**Web Applications.** Responsive interfaces with a clear component structure, built to stay reliable when real people and real data arrive.
 
-<p><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/mark-mobile-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/mark-mobile-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-mobile-dark.svg"><img alt="" src="./assets/mark-mobile-light.svg" align="left" width="58"></picture><strong>Mobile Applications</strong><br>Cross-platform apps from one codebase, made for people who are moving, busy and often working with one hand.<br clear="left"></p>
+**Mobile Applications.** Cross-platform apps from one codebase, made for people who are moving, busy and often working with one hand.
 
-<p><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/mark-api-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/mark-api-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-api-dark.svg"><img alt="" src="./assets/mark-api-light.svg" align="left" width="58"></picture><strong>Backend &amp; APIs</strong><br>REST APIs with authentication, role-based access and validation, and business rules kept where they can be found.<br clear="left"></p>
+**Backend & APIs.** REST APIs with authentication, role-based access and validation, and business rules kept where they can be found.
 
-<p><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/mark-data-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/mark-data-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-data-dark.svg"><img alt="" src="./assets/mark-data-light.svg" align="left" width="58"></picture><strong>Data &amp; Database Systems</strong><br>Relational design, query tuning and integrity rules that keep records consistent as they grow.<br clear="left"></p>
+**Data & Database Systems.** Relational design, query tuning and integrity rules that keep records consistent as they grow.
 
-<p><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/mark-flow-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/mark-flow-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-flow-dark.svg"><img alt="" src="./assets/mark-flow-light.svg" align="left" width="58"></picture><strong>Workflow Automation &amp; Integration</strong><br>Joining apps, databases and the systems a company already runs, so nobody has to enter the same thing twice.<br clear="left"></p>
+**Workflow Automation & System Integration.** Joining apps, databases and the systems a company already runs, so nobody has to enter the same thing twice.
+
+**Business & Internal Systems.** Dashboards, management systems and internal tools that carry a team's daily work, with every role seeing what it needs.
 
 ## Tech Stack
 
-These are the tools behind that work. Flutter, Laravel and SQL Server carry most of it, and AI tools like Claude Code are now part of how I write code every day.
+These are the tools behind that work. Flutter, Laravel and SQL Server carry most of it.
 
-**Languages** · Dart, PHP, JavaScript, Python, HTML and CSS<br>
-<img alt="Dart" src="./assets/logo-dart.svg" height="42">
-<img alt="PHP" src="./assets/logo-php.svg" height="42">
-<img alt="JavaScript" src="./assets/logo-javascript.svg" height="42">
-<img alt="Python" src="./assets/logo-python.svg" height="42">
-<img alt="HTML" src="./assets/logo-html5.svg" height="42">
-<img alt="CSS" src="./assets/logo-css3.svg" height="42">
+**Programming Languages**<br>
+Dart and PHP for the systems I work on every day, JavaScript with HTML and CSS for the web, and Python for scripts and small tools.
 
-**Frontend & Mobile** · Flutter, React, Three.js, Vite and Framer Motion<br>
-<img alt="Flutter" src="./assets/logo-flutter.svg" height="42">
-<img alt="React" src="./assets/logo-react.svg" height="42">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/logo-threejs-dark.svg"><img alt="Three.js" src="./assets/logo-threejs-light.svg" height="42"></picture>
-<img alt="Vite" src="./assets/logo-vitejs.svg" height="42">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/logo-framer-dark.svg"><img alt="Framer Motion" src="./assets/logo-framer-light.svg" height="42"></picture>
+<p><picture><source media="(max-width: 600px)" srcset="./assets/stack-languages-m.svg"><img alt="Logos: Dart, PHP, JavaScript, Python, HTML, CSS" src="./assets/stack-languages.svg" width="100%"></picture></p>
 
-**Backend & Databases** · Laravel, Firebase, SQL Server, PostgreSQL and MySQL<br>
-<img alt="Laravel" src="./assets/logo-laravel.svg" height="42">
-<img alt="Firebase" src="./assets/logo-firebase.svg" height="42">
-<img alt="SQL Server" src="./assets/logo-microsoftsqlserver.svg" height="42">
-<img alt="PostgreSQL" src="./assets/logo-postgresql.svg" height="42">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/logo-mysql-dark.svg"><img alt="MySQL" src="./assets/logo-mysql-light.svg" height="42"></picture>
+**Frontend & Mobile**<br>
+Flutter for phone, tablet and web from one codebase. React, Vite and Framer Motion for websites, Three.js for 3D and MapLibre for maps.
 
-**AI Tools** · Claude Code, GitHub Copilot, ChatGPT, DeepSeek and OpenCode<br>
-<img alt="Claude Code" src="./assets/logo-claudecode.svg" height="42">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/logo-githubcopilot-dark.svg"><img alt="GitHub Copilot" src="./assets/logo-githubcopilot-light.svg" height="42"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/logo-chatgpt-dark.svg"><img alt="ChatGPT" src="./assets/logo-chatgpt-light.svg" height="42"></picture>
-<img alt="DeepSeek" src="./assets/logo-deepseek.svg" height="42">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/logo-opencode-dark.svg"><img alt="OpenCode" src="./assets/logo-opencode-light.svg" height="42"></picture>
+<p><picture><source media="(max-width: 600px)" srcset="./assets/stack-frontend-m.svg"><img alt="Logos: Flutter, React, Three.js, Vite, Framer Motion, MapLibre" src="./assets/stack-frontend.svg" width="100%"></picture></p>
 
-**Tools & Platforms** · Git, GitHub, GitHub Actions, VS Code and Postman<br>
-<img alt="Git" src="./assets/logo-git.svg" height="42">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/logo-github-dark.svg"><img alt="GitHub" src="./assets/logo-github-light.svg" height="42"></picture>
-<img alt="GitHub Actions" src="./assets/logo-githubactions.svg" height="42">
-<img alt="VS Code" src="./assets/logo-vscode.svg" height="42">
-<img alt="Postman" src="./assets/logo-postman.svg" height="42">
+**Backend Development**<br>
+Laravel is my main backend. I have also built with Node.js and Express, and used Firebase and JSON Web Tokens for sign-in and live data.
+
+<p><picture><source media="(max-width: 600px)" srcset="./assets/stack-backend-m.svg"><img alt="Logos: Laravel, Node.js, Express, Firebase, JSON Web Tokens" src="./assets/stack-backend.svg" width="100%"></picture></p>
+
+**Databases**<br>
+SQL Server and PostgreSQL side by side at work, plus MySQL and MongoDB in other projects.
+
+<p><picture><source media="(max-width: 600px)" srcset="./assets/stack-databases-m.svg"><img alt="Logos: SQL Server, PostgreSQL, MySQL, MongoDB" src="./assets/stack-databases.svg" width="100%"></picture></p>
+
+**AI Tools**<br>
+Part of how I write, review and debug code every day. Claude Code is the one I use most.
+
+<p><picture><source media="(max-width: 600px)" srcset="./assets/stack-ai-m.svg"><img alt="Logos: Claude Code, GitHub Copilot, ChatGPT, DeepSeek, OpenCode" src="./assets/stack-ai.svg" width="100%"></picture></p>
+
+**Tools & Platforms**<br>
+Git and GitHub for every project, Actions for automation, VS Code to write in, Postman to test APIs and npm for packages.
+
+<p><picture><source media="(max-width: 600px)" srcset="./assets/stack-tools-m.svg"><img alt="Logos: Git, GitHub, GitHub Actions, VS Code, Postman, npm" src="./assets/stack-tools.svg" width="100%"></picture></p>
 
 ## How I Work
 
 Whatever the tools are, I work in the same order.
 
-1. **Correct first.** A total is worked out in one place, so two screens never disagree. When something breaks, I look for where it starts, not where it shows.
-2. **Clear second.** Code should read easily for whoever opens it next, me included. If it needs a long explanation, it probably needs a simpler shape.
-3. **Fast third.** Speed counts once the answer is right and the code makes sense. Then I measure, and fix what is actually slow.
+<p><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/work-m-dark.svg"><source media="(max-width: 600px)" srcset="./assets/work-m-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/work-dark.svg"><img alt="Correct first. Clear second. Fast third." src="./assets/work-light.svg" width="100%"></picture></p>
+
+**Correct** means a total is worked out in one place, so two screens never disagree. When something breaks, I look for where it starts, not where it shows.
+
+**Clear** means the code reads easily for whoever opens it next, me included. If it needs a long explanation, it probably needs a simpler shape.
+
+**Fast** counts once the answer is right and the code makes sense. Then I measure, and fix what is actually slow.
 
 ## Contribution Activity
 
