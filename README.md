@@ -2,15 +2,10 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/header-m-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/header-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg">
-  <img alt="Christopher Yesaya, software engineer in Jakarta, Indonesia" src="./assets/header-light.svg" width="100%">
+  <img alt="Christopher Yesaya. Software Engineer, Web &amp; Mobile Application Developer, Backend &amp; API Developer, Full-Stack Developer. Jakarta, Indonesia" src="./assets/header-light.svg" width="100%">
 </picture></p>
 
-<p><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/typing-m-dark.svg">
-  <source media="(max-width: 600px)" srcset="./assets/typing-m-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/typing-dark.svg">
-  <img alt="Software Engineer, Web &amp; Mobile Application Developer, Backend &amp; API Developer, Full-Stack Developer. Jakarta, Indonesia" src="./assets/typing-light.svg" width="100%">
-</picture></p>
+<br>
 
 I'm a software engineer who likes the whole path of a feature: the screen someone taps, the API that answers, and the query that has to be right. I build **web apps**, **mobile apps** and the **backend systems** that hold them together, mostly for teams who depend on them to get through the day.
 
@@ -51,7 +46,7 @@ I start with how people already work, find where it slows them down, and build t
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/stack-m-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/stack-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
-  <img alt="Tech stack. Languages: Dart, PHP, JavaScript, Python, HTML, CSS. Frontend and mobile: Flutter, React, Three.js, Vite, Framer Motion. Backend: Laravel, Node.js, Express, Firebase. Databases: SQL Server, PostgreSQL, MySQL, MongoDB. Tools: Git, GitHub, Actions, VS Code, Postman, npm" src="./assets/stack-light.svg" width="100%">
+  <img alt="Tech stack. AI tools: Claude Code, Copilot, ChatGPT, DeepSeek, OpenCode. Languages: Dart, PHP, JavaScript, Python, HTML, CSS. Frontend and mobile: Flutter, React, Three.js, Vite, Framer Motion. Backend: Laravel, Node.js, Express, Firebase. Databases: SQL Server, PostgreSQL, MySQL, MongoDB. Tools: Git, GitHub, Actions, VS Code, Postman, npm" src="./assets/stack-light.svg" width="100%">
 </picture></p>
 
 <br><br>

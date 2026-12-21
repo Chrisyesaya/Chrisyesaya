@@ -101,22 +101,7 @@ def liquid(s, name, theme, W, H):
         ref = f'<image id="i{i}" width="{W}" height="{H}" preserveAspectRatio="none" href="{uri(f"{name}-{theme}-{i:02}")}"/>' if i < n else '<use href="#i0"/>'
         s.add(f'<g class="{"f" if i < n else "l"}" style="animation-delay:{(i-1)*LIQUID/n-LIQUID:.2f}s" opacity="{int(i == 0)}">{ref}</g>')
 
-def header(theme, mobile):
-    W, H = (MW, 290) if mobile else (840, 440)
-    s = Svg(W, H, theme, "Christopher Yesaya, software engineer in Jakarta, Indonesia")
-    s.defs.append(f'<clipPath id="card"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath>')
-    s.add(f'<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="{s.c["panel"]}"/>')
-    liquid(s, "header-m" if mobile else "header", theme, W, H)
-    m, top = (20, 24) if mobile else (40, 38)
-    size = (W - 2 * m) / (width("Christopher", "display", 1) - .055)   # the shader is told the same size and place
-    y1 = top + size * .73; y2 = y1 + size * .98
-    s.text(m - size * .045, y1, "Christopher", "display", size)
-    s.text(m - size * .01, y2, "Yesaya", "display", size)
-    s.add("</g>")
-    if theme == "light": s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{11.5 if mobile else 15.5}" fill="none" stroke="{s.c["line"]}"/>')
-    s.save(f"header-{pre(mobile, theme)}")
-
-# ---------- typed line under the header ----------
+# ---------- typed line ----------
 ROLES = ["Software Engineer", "Web & Mobile Application Developer", "Backend & API Developer", "Full-Stack Developer"]
 def typed(s, x, y, texts, font, size, fill, kern=0):
     """Types and deletes each text letter by letter. Every step lands on a real letter edge."""
@@ -147,14 +132,29 @@ def typed(s, x, y, texts, font, size, fill, kern=0):
         s.text(x, y, tx, font, size, fill)
         s.add(f'</g></g><rect class="z{i}" x="{x+w+size*.14:.1f}" y="{y-size*.80:.1f}" width="{max(2.5, size*.1):.1f}" height="{size:.1f}" fill="{s.c["hot"]}"/></g></g>')
 
-def typing(theme, mobile):
-    W, H = (MW, 66) if mobile else (840, 64)
-    s = Svg(W, H, theme, ", ".join(ROLES).replace("&", "&amp;") + ". Jakarta, Indonesia")
+def header(theme, mobile):
+    W, H = (MW, 290) if mobile else (840, 440)
+    s = Svg(W, H, theme, "Christopher Yesaya. " + ", ".join(ROLES).replace("&", "&amp;") + ". Jakarta, Indonesia")
+    s.defs.append(f'<clipPath id="card"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath>')
+    s.add(f'<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="{s.c["panel"]}"/>')
+    liquid(s, "header-m" if mobile else "header", theme, W, H)
+    m, top = (20, 24) if mobile else (40, 38)
+    size = (W - 2 * m) / (width("Christopher", "display", 1) - .055)   # the shader is told the same size and place
+    y1 = top + size * .73; y2 = y1 + size * .98
+    s.text(m - size * .045, y1, "Christopher", "display", size)
+    s.text(m - size * .01, y2, "Yesaya", "display", size)
+    # the liquid sinks into the dark along the bottom, which leaves a quiet line for the roles
+    fade = 118 if mobile else 150
+    s.defs.append(f'<linearGradient id="sink" x2="0" y2="1"><stop offset="0" stop-color="{s.c["panel"]}" stop-opacity="0"/><stop offset=".52" stop-color="{s.c["panel"]}" stop-opacity=".9"/><stop offset="1" stop-color="{s.c["panel"]}"/></linearGradient>')
+    s.add(f'<rect y="{H-fade}" width="{W}" height="{fade}" fill="url(#sink)"/>')
     if mobile:
-        typed(s, 0, 22, ROLES, "bodymed", 17.5, "ink"); s.text(0, 52, "Jakarta, Indonesia", "body", 15, "mute")
+        fs = min(17, (W - 2 * m - 6) / max(width(x, "bodymed", 1) for x in ROLES))
+        typed(s, m, H - 42, ROLES, "bodymed", fs, "ink"); s.text(m, H - 18, "Jakarta, Indonesia", "body", 14, "mute")
     else:
-        typed(s, 0, 42, ROLES, "displaymid", 27, "ink"); s.text(W, 40, "Jakarta, Indonesia", "body", 17, "mute", anchor="end")
-    s.save(f"typing-{pre(mobile, theme)}")
+        typed(s, m, H - 36, ROLES, "displaymid", 26, "ink"); s.text(W - m, H - 37, "Jakarta, Indonesia", "body", 17, "mute", anchor="end")
+    s.add("</g>")
+    if theme == "light": s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{11.5 if mobile else 15.5}" fill="none" stroke="{s.c["line"]}"/>')
+    s.save(f"header-{pre(mobile, theme)}")
 
 def title(s, t, mobile):
     s.text(-1, 27 if mobile else 34, t, "display", 27 if mobile else 36)
@@ -230,6 +230,7 @@ def areas(theme, mobile):
 
 # ---------- stack ----------
 STACK = [
+    ("AI tools", [("claudecode", "Claude Code"), ("githubcopilot", "Copilot"), ("chatgpt", "ChatGPT"), ("deepseek", "DeepSeek"), ("opencode", "OpenCode")]),
     ("Languages", [("dart", "Dart"), ("php", "PHP"), ("javascript", "JavaScript"), ("python", "Python"), ("html5", "HTML"), ("css3", "CSS")]),
     ("Frontend and mobile", [("flutter", "Flutter"), ("react", "React"), ("threejs", "Three.js"), ("vitejs", "Vite"), ("framer", "Framer Motion")]),
     ("Backend", [("laravel", "Laravel"), ("nodejs", "Node.js"), ("express", "Express"), ("firebase", "Firebase")]),
@@ -401,4 +402,4 @@ if __name__ == "__main__":
     for f in OUT.glob("*.svg"): f.unlink()
     for th in THEMES:
         for mob in (False, True):
-            for draw in (header, typing, about, terminal, areas, stack, philosophy, connect, footer, nav): draw(th, mob)
+            for draw in (header, about, terminal, areas, stack, philosophy, connect, footer, nav): draw(th, mob)
