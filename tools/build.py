@@ -1,214 +1,225 @@
-"""Builds the pictures in assets/. They carry no words: everything there is to read lives in README.md.
-Colours, silk and hairlines come from chrisyesaya.github.io (source/src/styles.css and components/Silk.jsx).
-Run: python tools/build.py"""
-import base64, json, math, pathlib, re
+"""Draws the pictures in assets/: a pixel-art evening in Jakarta, seen from a developer's desk, and the small pieces that go with it.
+Everything is plain code. Run: pip install pillow uharfbuzz fonttools && python tools/build.py"""
+import base64, io, json, math, pathlib, random, re, shutil
+import uharfbuzz as hb
+from fontTools.ttLib import TTFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parent / "assets"
-OUT.mkdir(exist_ok=True)
+P = 4                     # one drawn pixel is 4 x 4 on the page
+NAVY, INK, CREAM, GOLD, ORANGE = "#101b2b", "#0b1420", "#fff1d6", "#ffc861", "#ff8a4c"
 
-THEMES = {   # dark is the site itself: --ink, --bone and its hairlines. light is the same set turned over.
-    "dark": dict(ink="#EDEBE6", mid="#8B8A86", soft="#33373d", line="#3b3f46", fill="#1b1f25", face="#101419"),
-    "light": dict(ink="#0E0E0E", mid="#9b9994", soft="#e3e1dc", line="#cfcdc7", fill="#f3f2ef", face="#ffffff"),
-}
+# ---------- text, drawn as outlines so it looks the same everywhere ----------
+class Font:
+    def __init__(s, name):
+        p = ROOT / "fonts" / f"{name}.ttf"; s.tt = TTFont(p); s.gs = s.tt.getGlyphSet(); s.order = s.tt.getGlyphOrder()
+        s.hb = hb.Font(hb.Face(hb.Blob.from_file_path(str(p)))); s.upm = s.tt["head"].unitsPerEm
+    def shape(s, t):
+        b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(s.hb, b)
+        return [(s.order[i.codepoint], p.x_advance) for i, p in zip(b.glyph_infos, b.glyph_positions)]
+F = {n: Font(n) for n in ("pixel",)}
+def width(t, font, size): return sum(a for _, a in F[font].shape(t)) * size / F[font].upm
 
 class Svg:
-    crop = None
-    def __init__(s, w, h, theme, label, motion=""):
-        s.w, s.h, s.c, s.label, s.css, s.body, s.defs = w, h, THEMES[theme], label, motion, [], []
+    def __init__(s, w, h, label): s.w, s.h, s.label, s.css, s.body, s.defs, s.n = w, h, label, "", [], [], 0
     def add(s, x): s.body.append(x)
+    def text(s, x, y, t, font, size, fill, anchor="start"):
+        f = F[font]; k = size / f.upm; cx = 0; d = []
+        if anchor != "start": x -= width(t, font, size) * (1 if anchor == "end" else .5)
+        for g, adv in f.shape(t):
+            pen = SVGPathPen(f.gs, ntos=lambda v: str(round(v))); f.gs[g].draw(pen); c = pen.getCommands()
+            if c: d.append(f'<path transform="translate({cx} 0)" d="{c}"/>')
+            cx += adv
+        s.add(f'<g fill="{fill}" transform="translate({x:.1f} {y:.1f}) scale({k:.5f} {-k:.5f})">{"".join(d)}</g>')
+    def image(s, im, x=0, y=0, cls="", extra=""):
+        """Places a small pixel drawing, enlarged with hard edges."""
+        b = io.BytesIO(); im.save(b, "PNG", optimize=True)
+        s.add(f'<image{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} x="{x*P}" y="{y*P}" width="{im.width*P}" height="{im.height*P}" {extra} style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}"/>')
+    def frames(s, ims, x, y, secs):
+        """A few drawings shown one after another."""
+        n = len(ims); s.n += 1; k = f"q{s.n}"
+        s.css += f"@keyframes {k}{{0%,{100/n-.01:.2f}%{{opacity:1}}{100/n:.2f}%,100%{{opacity:0}}}}"
+        for i, im in enumerate(ims): s.image(im, x, y, extra=f'opacity="{int(i == 0)}" '); s.body[-1] = s.body[-1].replace("image-rendering:pixelated", f"image-rendering:pixelated;animation:{k} {secs}s step-end {i*secs/n-secs:.2f}s infinite")
     def save(s, name):
-        x, y, w, h = s.crop or (0, 0, s.w, s.h); f = OUT / f"{name}.svg"; f.parent.mkdir(exist_ok=True)
-        f.write_text(
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" role="img" aria-label="{s.label}">'
-            f'<style>{s.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>'
-            f'<defs>{"".join(s.defs)}</defs>{"".join(s.body)}</svg>')
+        f = OUT / f"{name}.svg"; f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{s.w}" height="{s.h}" viewBox="0 0 {s.w} {s.h}" role="img" aria-label="{s.label}"><style>{s.css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style><defs>{"".join(s.defs)}</defs>{"".join(s.body)}</svg>')
 
-# ---------- the silk ----------
-LOOP = 12
-EASE = "cubic-bezier(.45,.05,.25,1)"
-def play(s, name, W, H):
-    """Plays the shader frames by fading each one in over the last, so the surface moves without steps."""
-    fs = sorted((ROOT / "shader" / "frames").glob(f"{name}-[0-9]*.webp")); n = len(fs); p = 100 / n
-    s.css += (f"@keyframes fr{{0%{{opacity:0}}{p:.3f}%,{2*p:.3f}%{{opacity:1}}{2*p+.001:.3f}%,100%{{opacity:0}}}}@keyframes fl{{0%{{opacity:0}}{p:.3f}%{{opacity:1}}{p+.001:.3f}%,100%{{opacity:0}}}}"
-              f".f{{animation:fr {LOOP}s linear infinite}}.l{{animation:fl {LOOP}s linear infinite}}")
-    for i in range(n + 1):
-        ref = f'<image id="i{i}" width="{W}" height="{H}" preserveAspectRatio="none" href="data:image/webp;base64,{base64.b64encode(fs[i].read_bytes()).decode()}"/>' if i < n else '<use href="#i0"/>'
-        s.add(f'<g class="{"f" if i < n else "l"}" style="animation-delay:{(i-1)*LOOP/n-LOOP:.2f}s" opacity="{int(i == 0)}">{ref}</g>')
+def cv(w, h): im = Image.new("RGBA", (w, h)); return im, ImageDraw.Draw(im)
+def art(rows, pal):
+    """A drawing written as text: one character is one pixel."""
+    im = Image.new("RGBA", (max(map(len, rows)), len(rows)))
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c in pal: im.putpixel((x, y), tuple(int(pal[c][i:i+2], 16) for i in (1, 3, 5)) + (255,))
+    return im
 
-MW = 320      # GitHub leaves about 293 px for the README on a phone
-def silk():
-    """The cloth beside the introduction. A phone gets a shallower cut of the same frames."""
-    for name, y, h in (("silk", 0, 330), ("silk-m", 60, 200)):
-        s = Svg(380, 330, "dark", ""); s.crop = (0, y, 380, h + (18 if y else 0))      # a phone needs air between the cloth and the name
-        s.defs.append(f'<clipPath id="c"><rect y="{y}" width="380" height="{h}" rx="6"/></clipPath>')
-        s.add('<g clip-path="url(#c)">'); play(s, "silk", 380, 330); s.add("</g>"); s.save(name)
+# ---------- the typed line ----------
+ROLES = ["Software Engineer", "Web Developer", "Mobile Developer", "Backend Developer"]
+def typed(s, x, y, font, size, fill, cursor):
+    f, u = F[font], size / F[font].upm; key, back, hold, gap = .075, .035, 2.2, .4; spans, t = [], 0
+    for tx in ROLES: spans.append(t); t += len(tx) * (key + back) + hold + gap
+    T = t; pc = lambda v: f"{max(0, min(100, v / T * 100)):.3f}%"
+    for i, tx in enumerate(ROLES):
+        edge = [0]
+        for _, a in f.shape(tx): edge.append(edge[-1] + a * u)
+        w, at = edge[-1], spans[i]; ev = [(0, 0)] + [(at + j * key, edge[j]) for j in range(1, len(edge))]; t0 = at + len(tx) * key + hold
+        ev += [(t0 + (len(edge) - 1 - j) * back, edge[j]) for j in range(len(edge) - 2, -1, -1)]; end = t0 + len(tx) * back + gap; rest = at + len(tx) * key
+        # the window slides right while the text slides back left, so letters appear in place
+        s.css += f"@keyframes a{i}{{" + "".join(f"{pc(a)}{{transform:translateX({e-w:.1f}px)}}" for a, e in ev) + f"100%{{transform:translateX({-w:.1f}px)}}}}@keyframes b{i}{{" + "".join(f"{pc(a)}{{transform:translateX({w-e:.1f}px)}}" for a, e in ev) + f"100%{{transform:translateX({w:.1f}px)}}}}"
+        s.css += f"@keyframes v{i}{{0%{{opacity:{int(i == 0)}}}{pc(at)}{{opacity:1}}{pc(end)}{{opacity:0}}100%{{opacity:0}}}}@keyframes z{i}{{0%{{opacity:1}}" + "".join(f"{pc(rest+.5*k)}{{opacity:{k%2^1}}}" for k in range(1, 5)) + f"{pc(t0)}{{opacity:1}}100%{{opacity:1}}}}"
+        s.css += "".join(f".{n}{i}{{animation:{n}{i} {T:.2f}s step-end infinite}}" for n in "abvz")
+        s.defs.append(f'<clipPath id="t{i}"><rect x="{x-6}" y="{y-size*1.1:.1f}" width="{w+5:.1f}" height="{size*1.5:.1f}"/></clipPath>')
+        s.add(f'<g class="v{i}" opacity="{int(i == 0)}"><g class="a{i}"><g clip-path="url(#t{i})"><g class="b{i}">'); s.text(x, y, tx, font, size, fill)
+        s.add(f'</g></g><rect class="z{i}" x="{x+w+size*.08:.1f}" y="{y-size*.68:.1f}" width="{size*.12:.1f}" height="{size*.72:.1f}" fill="{cursor}"/></g></g>')
 
-# ---------- what I build: one system, followed by one request from the first tap to the finished report ----------
-T = 14
-def paint(theme):
-    global INK, MID, SOFT, LINE, FILL, WHITE
-    INK, MID, SOFT, LINE, FILL, WHITE = (THEMES[theme][k] for k in ("ink", "mid", "soft", "line", "fill", "face"))
-class Scene(Svg):
-    n = 0
-    def cls(s, frames, ease="linear", extra=""):
-        """frames: [(second, css)] over the shared clock; returns a class name."""
-        s.n += 1; k = f"x{s.n}"
-        s.css += f"@keyframes {k}{{" + "".join(f"{min(a / T * 100, 100):.2f}%{{{c}}}" for a, c in frames) + f"}}.{k}{{{extra}animation:{k} {T}s {ease} infinite}}"
-        return k
-    def lit(s, a, b, lo=0): return s.cls([(0, f"opacity:{lo}"), (a, f"opacity:{lo}"), (a + .25, "opacity:1"), (b, "opacity:1"), (b + .5, f"opacity:{lo}"), (T, f"opacity:{lo}")])
-    def box(s, x, y, w, h, fill="none", stroke=None, rx=4, cls="", sw=1.5):
-        s.add(f'<rect{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"' + (f' stroke="{stroke}" stroke-width="{sw}"' if stroke else "") + "/>")
-    def card(s, x, y, w, h, rx=12): s.box(x, y, w, h, WHITE, LINE, rx)
-    def wire(s, d, a, b, head=14, inside=False):
-        """A line, and the pulse that runs along it between seconds a and b."""
-        k = s.cls([(0, f"stroke-dashoffset:{head}"), (a, f"stroke-dashoffset:{head}"), (b, "stroke-dashoffset:-101"), (T, "stroke-dashoffset:-101")])
-        s.add(f'<path d="{d}" fill="none" stroke="{LINE if inside else s.c['line']}" stroke-width="2"/><path class="data" pathLength="100" d="{d}" fill="none" stroke="{s.c['mid']}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 25"/><path class="{k}" pathLength="100" d="{d}" fill="none" stroke="{INK if inside else s.c['ink']}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{head} 300" stroke-dashoffset="{head}"/>')
-    def at(s, x, y, k=1): s.add(f'<g transform="translate({x} {y}) scale({k})">')
-    def end(s): s.add("</g>")
+# ---------- the scene ----------
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+SKY = [(0, "#101b2b"), (30, "#16283b"), (44, "#2f4453"), (54, "#7d5d55"), (62, "#d27a4b"), (70, "#f5a653"), (80, "#ffd584")]
+rgb = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
+def sky(W, H):
+    im = Image.new("RGB", (W, H))
+    for y in range(H):
+        k = max(i for i, (v, _) in enumerate(SKY) if v <= y); a = SKY[k]; b = SKY[min(k + 1, len(SKY) - 1)]; f = (y - a[0]) / max(1, b[0] - a[0])
+        for x in range(W): im.putpixel((x, y), rgb(b[1] if f > (BAYER[y % 4][x % 4] + .5) / 16 else a[1]))
+    return im
 
-    def web(s):                 # 300 x 190
-        s.card(0, 0, 300, 190); s.add(f'<path d="M0 26H300" stroke="{LINE}" stroke-width="1.5"/>')
-        for i in range(3): s.add(f'<circle cx="{16+i*12}" cy="13" r="3.5" fill="{[INK, MID, SOFT][i]}"/>')
-        s.box(64, 8, 150, 10, SOFT, rx=5)
-        k = s.cls([(0, "transform:scaleX(0);opacity:1"), (1.4, "transform:scaleX(0);opacity:1"), (4, "transform:scaleX(.55);opacity:1"), (10, "transform:scaleX(1);opacity:1"), (10.6, "transform:scaleX(1);opacity:0"), (T, "transform:scaleX(1);opacity:0")], "ease-out", "transform-origin:left;")
-        s.box(1, 25, 298, 3, INK, rx=0, cls=k)
-        s.box(18, 42, 118, 14, INK, rx=4); s.box(18, 64, 96, 6, SOFT, rx=3); s.box(18, 76, 108, 6, SOFT, rx=3); s.box(18, 88, 70, 6, SOFT, rx=3)
-        s.box(18, 104, 74, 22, INK, rx=11); s.box(38, 113, 34, 4, WHITE, rx=2)
-        s.defs.append('<clipPath id="wi"><rect width="126" height="84" rx="8"/></clipPath>')      # the hero's liquid, playing on the page and on the phone
-        s.add('<g transform="translate(156 42)"><g id="lq" clip-path="url(#wi)">'); play(s, "screen", 126, 84); s.add("</g></g>")
-        for i in range(3): s.box(18 + i * 90, 140, 84, 36, FILL, SOFT, 7); s.box(28 + i * 90, 150, 40, 5, MID, rx=2.5); s.box(28 + i * 90, 161, 58, 4, SOFT, rx=2)
-        k = s.cls([(0, "transform:translate(70px,46px)"), (1, "transform:none"), (3.2, "transform:none"), (5, "transform:translate(70px,46px)"), (T, "transform:translate(70px,46px)")], EASE)
-        r_ = s.cls([(0, "opacity:0;transform:scale(.2)"), (1.05, "opacity:0;transform:scale(.2)"), (1.15, "opacity:.8;transform:scale(.4)"), (1.9, "opacity:0;transform:scale(1.5)"), (T, "opacity:0;transform:scale(1.5)")], "ease-out", "transform-box:fill-box;transform-origin:center;")
-        s.add(f'<circle class="{r_}" opacity="0" cx="72" cy="116" r="17" fill="none" stroke="{INK}" stroke-width="2.5"/><path class="{k}" d="M72 114v19l5-4.500 4 8 4-2-4-8 6.500-.5z" fill="{INK}" stroke="{WHITE}" stroke-width="1.5"/>')
+def monas(d, x, base, c, gold):
+    d.rectangle([x - 1, base - 33, x + 1, base], fill=c); d.rectangle([x - 2, base - 22, x + 2, base], fill=c)
+    d.rectangle([x - 7, base - 11, x + 7, base - 10], fill=c); d.rectangle([x - 5, base - 9, x + 5, base - 9], fill=c); d.rectangle([x - 4, base - 8, x + 4, base - 6], fill=c); d.rectangle([x - 5, base - 1, x + 5, base], fill=c)
+    d.rectangle([x - 1, base - 37, x + 1, base - 35], fill=gold); d.point([(x, base - 38), (x, base - 39)], fill=gold)
 
-    def phone(s):               # 104 x 196
-        s.card(0, 0, 104, 196, 18); s.defs.append('<clipPath id="ph"><rect x="6" y="8" width="92" height="180" rx="12"/></clipPath>')
-        k = s.cls([(0, "transform:none"), (.4, "transform:none"), (1.5, "transform:translateY(-54px)"), (2.6, "transform:translateY(-54px)"), (3.4, "transform:translate(-104px,-54px)"), (10.6, "transform:translate(-104px,-54px)"), (11.6, "transform:none"), (T, "transform:none")], EASE)
-        s.add(f'<g clip-path="url(#ph)"><g class="{k}">')
-        for i in range(7):
-            y = 30 + i * 36; h = i == 3; s.box(14, y, 76, 28, INK if h else FILL, rx=7); s.box(20, y + 7, 14, 14, WHITE if h else MID, rx=4); s.box(40, y + 8, 40, 5, WHITE if h else MID, rx=2.5); s.box(40, y + 17, 26, 4, MID if h else SOFT, rx=2)
-        s.add("</g>"); k = s.cls([(0, "transform:translateX(104px)"), (2.6, "transform:translateX(104px)"), (3.4, "transform:none"), (10.6, "transform:none"), (11.6, "transform:translateX(104px)"), (T, "transform:translateX(104px)")], EASE, "transform:translateX(104px);")
-        s.add(f'<g class="{k}">'); s.box(4, 4, 98, 190, WHITE, rx=0); s.add('<svg x="14" y="28" width="76" height="58" viewBox="19 0 88 84" preserveAspectRatio="xMidYMid slice"><use href="#lq"/></svg>'); s.box(14, 96, 60, 7, MID, rx=3.5)
-        for i in range(3): s.box(14, 112 + i * 11, [76, 76, 44][i], 5, SOFT, rx=2.5)
-        s.box(14, 154, 76, 20, FILL, LINE, 10); d = s.lit(10, 11); s.box(14, 154, 76, 20, INK, rx=10, cls=d); s.add(f'<path class="{d}" d="M46 164l4 4 8-8" fill="none" stroke="{WHITE}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>')
-        s.box(36, 12, 32, 6, INK, rx=3)
-        r_ = s.cls([(0, "opacity:0;transform:scale(.2)"), (2, "opacity:0;transform:scale(.2)"), (2.1, "opacity:.9;transform:scale(.4)"), (2.8, "opacity:0;transform:scale(1.5)"), (T, "opacity:0;transform:scale(1.5)")], "ease-out", "transform-box:fill-box;transform-origin:center;")
-        s.add(f'<circle class="{r_}" opacity="0" cx="60" cy="98" r="16" fill="none" stroke="{MID}" stroke-width="3"/>')
+def city(W, base, colour, seed, lo, hi, lit=None):
+    """A row of towers; lit windows are drawn on separate sheets so some of them can switch on and off."""
+    r = random.Random(seed); im, d = cv(W, base + 1); on = [cv(W, base + 1) for _ in range(3)]; x = -3
+    while x < W:
+        w, h = r.randint(7, 15), r.randint(lo, hi); d.rectangle([x, base - h, x + w - 1, base], fill=colour)
+        top = r.random()
+        if top < .3: d.rectangle([x + w // 2, base - h - 5, x + w // 2, base - h], fill=colour)
+        elif top < .55: d.rectangle([x + 2, base - h - 2, x + w - 3, base - h], fill=colour)
+        if lit:
+            for yy in range(base - h + 3, base - 2, 3):
+                for xx in range(x + 2, x + w - 2, 2):
+                    if r.random() < .36: on[r.choice([0, 0, 0, 1, 2])][1].point((xx, yy), fill=r.choice(lit))
+        x += w + r.choice([0, 0, 1, 2])
+    return im, [o[0] for o in on]
 
-    def gates(s, pts, t0, step=.75):
-        icons = ["M-7-2v-5a7 7 0 0 1 14 0v5M-10-2H10V11H-10z", "M-10 0l7 7L10-7", "M-4-10l-8 10 8 10M4-10l8 10-8 10"]
-        for i, (x, y) in enumerate(pts):
-            s.box(x - 27, y - 29, 54, 58, WHITE, LINE, 12); k = s.lit(t0 + i * step, 9.6); s.box(x - 27, y - 29, 54, 58, INK, rx=12, cls=k)
-            s.add(f'<g transform="translate({x} {y})" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="{MID}" d="{icons[i]}"/><path class="{k}" stroke="{WHITE}" d="{icons[i]}"/></g>')
+def person():
+    pal = {"h": "#1d1512", "H": "#33241d", "o": ORANGE, "O": "#c9592b", "s": "#c98d66", "g": "#28495a", "G": "#1c3645", "l": "#3a6377"}
+    return art(["...........oooooooooo...........", "..........oOOOOOOOOOOo..........", ".........oohhhhhhhhhhoo.........", "........oohhhhHHHHhhhhoo........", "........ohhhHHhhhhHHhhho........", ".......ohhhhhhhhhhhhhhhho.......",
+                "......oOhhhhhhhhhhhhhhhhOo......", ".....ooOhhhhhhhhhhhhhhhhOoo.....", ".....ooOhhhhhhhhhhhhhhhhOoo.....", ".....ooOhhhhhhhhhhhhhhhhOoo.....", ".....ooOhhhhhhhhhhhhhhhhOoo.....", "......oOhhhhhhhhhhhhhhhhOo......", "........shhhhhhhhhhhhhhs........", ".........shhhhhhhhhhhhs.........",
+                "..........sssssssssss...........", "...........ssssssssss...........", ".......lgggggggggggggggggl......", "....llgggggGGGGGGGGGgggggggl....", "..llggggggGGgggggggGGggggggggl..", ".lgggggggggGGGGGGGGGgggggggggGl.", ".gggggggggggggggggggggggggggggg.", "lggggggggggggggggggggggggggggggG",
+                "ggggGgggggggggggggggggggggGggggG", "ggggGgggggggggggggggggggggGggggG", "ggggGgggggggggggggggggggggGggggG", "ggggGgggggggggggggggggggggGggggG", "ggggGgggggggggggggggggggggGggggG", "ggggGgggggggggggggggggggggGggggG"], pal)
 
-    def tables(s, X, w, t0):    # three related tables; a new row arrives and its key is checked back through the others
-        for n, (x, y, rows) in enumerate(X):
-            h = 32 + rows * 19; s.card(x, y, w, h, 9); s.add(f'<path d="M{x} {y+24}h{w}" stroke="{LINE}" stroke-width="1.5"/>'); s.box(x + 10, y + 9, w * .42, 7, INK, rx=3.5)
-            for q in range(rows):
-                new = n == 2 and q == rows - 1; yy = y + 33 + q * 19
-                k = s.cls([(0, "opacity:0;transform:translateX(18px)"), (t0, "opacity:0;transform:translateX(18px)"), (t0 + .5, "opacity:1;transform:none"), (13.2, "opacity:1;transform:none"), (13.8, "opacity:0;transform:none"), (T, "opacity:0;transform:none")], EASE) if new else ""
-                s.add(f'<g class="{k}">' if new else "<g>"); s.box(x + 10, yy, 14, 6, INK if new else MID, rx=3); s.box(x + 32, yy, [w * .5, w * .34, w * .56, w * .42, w * .48][q], 6, MID if new else SOFT, rx=3); s.add("</g>")
-            q = rows - 1 if n == 2 else 1; k = s.lit(t0 + .3 + (2 - n) * .7, 8.6); s.box(x + 5, y + 27 + q * 19, w - 10, 18, stroke=INK, rx=6, cls=k, sw=2)
+def cat(tail):
+    pal = {"c": "#e9a15b", "d": "#c57a38", "w": "#fff1d6"}
+    body = ["..c....c..", "..cc..cc..", "..cccccc..", "..cddddc..", "..cccccc..", "..cccccc..", "...cccc...", "..cdccdc..", ".cccccccc.", ".cddccddc.", ".cccccccc.", "cccddddccc", "cccccccccc", "cccccccccc", ".cccccccc."]
+    t = [["......", "....c.", "....cc", ".....c", "....cc", "ccccc."], ["......", "......", "...cc.", "..cc.c", ".cc...", "ccc..."], ["......", "......", "......", "......", ".....c", "cccccc"]][tail]
+    im = Image.new("RGBA", (17, 15)); im.paste(art(body, pal), (0, 0)); im.paste(art(t, pal), (10, 8)); return im
 
-    def hub(s, cx, cy, t0):
-        k = s.cls([(0, "opacity:0;transform:scale(1)"), (t0, "opacity:0;transform:scale(1)"), (t0 + .1, "opacity:.6;transform:scale(1)"), (t0 + 1.3, "opacity:0;transform:scale(1.6)"), (T, "opacity:0;transform:scale(1.6)")], "ease-out", "transform-box:fill-box;transform-origin:center;")
-        s.css += "@keyframes spin{to{transform:rotate(360deg)}}.spin{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}"
-        s.add(f'<circle class="{k}" opacity="0" cx="{cx}" cy="{cy}" r="27" fill="none" stroke="{INK}" stroke-width="1.5"/><circle cx="{cx}" cy="{cy}" r="27" fill="{INK}"/><g class="spin"><circle cx="{cx}" cy="{cy}" r="13" fill="none" stroke="{WHITE}" stroke-width="3" pathLength="100" stroke-dasharray="22 11.333"/></g><circle cx="{cx}" cy="{cy}" r="3.6" fill="{WHITE}"/>')
+def scene(mobile):
+    W, H = (80, 104) if mobile else (210, 104); s = Svg(W * P, H * P, "Christopher Yesaya. " + ", ".join(ROLES) + ". A pixel-art evening in Jakarta seen from a developer&apos;s desk")
+    base, desk = 86, 90; px = 53 if mobile else 160; mo = 13 if mobile else 58                     # where the person sits
+    s.defs.append(f'<clipPath id="f"><rect width="{W*P}" height="{H*P}" rx="12"/></clipPath>'); s.add('<g clip-path="url(#f)">')
+    im = sky(W, H); d = ImageDraw.Draw(im); sx = 22 if mobile else 92
+    d.ellipse([sx - 12, 58, sx + 12, 82], fill="#ffe7a8"); s.image(im)
+    r = random.Random(5); st = [cv(W, 40) for _ in range(2)]
+    for i in range(W // 2): 
+        x, y = r.randrange(W), r.randrange(40)
+        if 6 < y < 38 and x < W - 12: continue      # keep the sky clear behind the words
+        st[i % 2][1].point((x, y), fill=r.choice(["#fff1d6", "#8fa3ad", "#8fa3ad"]))
+    s.css += "@keyframes tw{0%,60%{opacity:1}75%,90%{opacity:.15}100%{opacity:1}}.tw{animation:tw 5s steps(4) infinite}"
+    s.image(st[0][0]); s.image(st[1][0], cls="tw")
+    # clouds drift the width of the picture and come back round
+    cl, d = cv(W * 2, 24)
+    for x, y, w in [(12, 6, 34), (70, 15, 22), (120, 3, 28), (170, 12, 38)]:
+        for o in range(-1, 3):
+            X = x % W + o * W; d.rectangle([X, y, X + w, y + 1], fill="#e0905a"); d.rectangle([X + 5, y - 1, X + w - 8, y - 1], fill="#f2ad72"); d.rectangle([X - 6, y + 2, X + w - 12, y + 2], fill="#a8654f")
+    s.css += f"@keyframes dr{{to{{transform:translateX({-W*P}px)}}}}.dr{{animation:dr 90s steps({W}) infinite}}"; s.image(cl, 0, 50, "dr")
+    far, _ = city(W, base, "#a5604a", 11, 8, 22); s.image(far)
+    m, d = cv(W, base + 1); monas(d, mo, base - 5, "#1f2b3a", "#fff1d6")
+    near, on = city(W, base, "#1f2b3a", 4 if not mobile else 9, 5, 19, ["#ffd584", "#ffb45e", "#ffe7a8"]); 
+    for sheet in (near, *on): sheet.paste((0, 0, 0, 0), (mo - 10, 0, mo + 11, base + 1))      # the park around Monas stays open
+    s.image(near); s.image(m); s.image(on[0])
+    s.css += "@keyframes w1{0%,40%{opacity:1}41%,78%{opacity:0}79%,100%{opacity:1}}.w1{animation:w1 9s step-end infinite}.w2{animation:w1 13s step-end -5s infinite}"; s.image(on[1], cls="w1"); s.image(on[2], cls="w2")
+    # the commuter line
+    tr, d = cv(66, 7)
+    for c in range(3): x = c * 22; d.rectangle([x, 0, x + 20, 5], fill="#e9e4da"); d.rectangle([x, 4, x + 20, 5], fill="#d8402f"); [d.rectangle([x + 2 + k * 5, 1, x + 4 + k * 5, 2], fill="#ffd584") for k in range(4)]; d.rectangle([x + 21, 3, x + 21, 4], fill="#1f2b3a"); d.point([(x + 3, 6), (x + 16, 6)], fill="#0b1420")
+    s.css += f"@keyframes tn{{0%{{transform:translateX({W*P}px)}}55%,100%{{transform:translateX({-70*P}px)}}}}.tn{{animation:tn 16s steps({W+70}) infinite}}"
+    v, d = cv(W, 12); d.rectangle([0, 0, W, 1], fill="#111c2a"); [d.rectangle([x, 2, x + 2, 11], fill="#111c2a") for x in range(6, W, 26)]
+    s.image(tr, 0, base - 11, "tn"); s.image(v, 0, base - 4)
+    # the desk and what is on it
+    t, d = cv(W, H - desk); d.rectangle([0, 0, W, H], fill="#4a2c1f"); d.rectangle([0, 0, W, 0], fill="#a8683f"); d.rectangle([0, 1, W, 1], fill="#6e4329"); s.image(t, 0, desk)
+    mw, mh = 50, 32; mx, my = px - mw // 2, desk - 5 - mh
+    mon, d = cv(mw, mh + 6); d.rectangle([0, 0, mw - 1, mh - 1], fill="#0b1420"); d.rectangle([2, 2, mw - 3, mh - 3], fill="#152536"); d.rectangle([mw // 2 - 4, mh, mw // 2 + 3, mh + 4], fill="#0b1420"); d.rectangle([mw // 2 - 9, mh + 4, mw // 2 + 8, mh + 5], fill="#0b1420"); s.image(mon, mx, my)
+    r = random.Random(3); cols = [ORANGE, GOLD, "#7fd1b9", "#fff1d6", "#7fd1b9"]
+    for i in range(9):      # code appears line by line, then the file starts again
+        ln, d = cv(mw - 8, 1); x = [0, 3, 3, 6, 6, 3, 0, 3, 0][i]
+        for _ in range(r.randint(2, 4)): w = r.randint(3, 9); d.rectangle([x, 0, min(x + w, mw - 9), 0], fill=r.choice(cols)); x += w + 2
+        s.css += f"@keyframes c{i}{{0%{{clip-path:inset(0 100% 0 0)}}{4+i*8}%{{clip-path:inset(0 100% 0 0)}}{11+i*8}%,96%{{clip-path:inset(0)}}100%{{clip-path:inset(0 100% 0 0)}}}}.c{i}{{animation:c{i} 12s steps(10) infinite}}"; s.image(ln, mx + 4, my + 4 + i * 3, f"c{i}")
+    s.css += f"@keyframes nod{{0%,100%{{transform:none}}50%{{transform:translateY({P}px)}}}}.nod{{animation:nod 1.3s step-end infinite}}"
+    s.image(person(), px - 16, H - 27, "nod")
+    cx = 4 if mobile else 108; seq = [cat(0), cat(1), cat(2), cat(1)]; s.frames(seq, cx, desk - 13, 2.4)
+    mug = art(["wwwwww..", "wwwwwwww", "wwwwww.w", "wwwwwwww", "wwwwww..", ".wwww..."], {"w": "#f3ead8"}); gx = 72 if mobile else 192
+    s.image(mug, gx, desk - 4)
+    if not mobile:
+        steam = [art(r_, {"s": "#f3ead8"}) for r_ in (["..s.", ".s..", "..s.", ".s.."], [".s..", "..s.", ".s..", "..s."])]; s.frames(steam, gx + 1, desk - 10, 1.6)
+        plant = art(["....g....g...", ".g..gg..gg.g.", ".gg..g.gg.gg.", "..gg.ggg.gg..", "g..gggGgggg.g", "gg..gGGGg..gg", ".ggggGGGgggg.", "...ggGGGgg...", ".....GGG.....", "...ppppppp...", "...ppppppp...", "....ppppp....", "....ppppp....", "....PPPPP...."], {"g": "#4f8a5b", "G": "#356b48", "p": "#d8673c", "P": "#a84a2a"}); s.image(plant, 8, desk - 12)
+        books = art(["..rrrrrrrrrrrr..", "..rwrrrrrrrrwr..", "bbbbbbbbbbbbbbbb", "bbwbbbbbbbbbbwbb", ".yyyyyyyyyyyyyy.", ".ywyyyyyyyyyywy."], {"r": "#c9592b", "b": "#2f5a6e", "y": "#e0b04e", "w": "#fff1d6"}); s.image(books, 28, desk - 4)
+    # words
+    if mobile: fs = (W * P - 44) / (max(width(r_, "pixel", 1) for r_ in ROLES) + .1); s.text(20, 54, "Christopher Yesaya", "pixel", 30, GOLD); typed(s, 20, 102, "pixel", fs, CREAM, ORANGE)
+    else: s.text(42, 66, "Christopher Yesaya", "pixel", 44, GOLD); typed(s, 40, 144, "pixel", 108, CREAM, ORANGE)
+    s.add("</g>"); s.save("header-m" if mobile else "header")
 
-    def dash(s, t0):            # 244 x 190
-        s.card(0, 0, 244, 190); s.add(f'<path d="M42 0V190" stroke="{LINE}" stroke-width="1.5"/>'); s.box(13, 14, 16, 16, INK, rx=5)
-        for i in range(4): s.box(14, 48 + i * 22, 14, 6, MID if i == 0 else SOFT, rx=3)
-        up = lambda a, b: s.cls([(0, f"transform:scaleY({a})"), (t0, f"transform:scaleY({a})"), (t0 + 1, f"transform:scaleY({b})"), (13, f"transform:scaleY({b})"), (13.8, f"transform:scaleY({a})"), (T, f"transform:scaleY({a})")], EASE, f"transform-box:fill-box;transform-origin:bottom;transform:scaleY({b});")
-        for i, (a, b) in enumerate([(.4, .5), (.55, .45), (.35, .65), (.5, .8), (.3, 1)]): s.box(58 + i * 19, 20, 12, 66, INK if i == 4 else MID, rx=3, cls=up(a, b))
-        k = s.cls([(0, "stroke-dasharray:38 100"), (t0, "stroke-dasharray:38 100"), (t0 + 1.2, "stroke-dasharray:78 100"), (13, "stroke-dasharray:78 100"), (13.8, "stroke-dasharray:38 100"), (T, "stroke-dasharray:38 100")], EASE)
-        s.add(f'<circle cx="196" cy="53" r="27" fill="none" stroke="{SOFT}" stroke-width="10"/><circle class="{k}" pathLength="100" cx="196" cy="53" r="27" fill="none" stroke="{INK}" stroke-width="10" stroke-dasharray="78 100" transform="rotate(-90 196 53)"/>')
-        for i in range(4): s.box(58, 102 + i * 20, 172, 14, FILL, rx=5); s.box(65, 106 + i * 20, [54, 70, 44, 62][i], 6, MID, rx=3); s.box(196, 106 + i * 20, 26, 6, SOFT, rx=3)
-        k = s.lit(t0 + .6, 13); s.box(58, 162, 172, 14, INK, rx=5, cls=k); s.add(f'<g class="{k}">'); s.box(65, 166, 62, 6, WHITE, rx=3); s.box(196, 166, 26, 6, WHITE, rx=3); s.add("</g>")
+# ---------- what I build: three small machines at work ----------
+def machine(kind):
+    W, H = 68, 56; s = Svg(W * P, H * P, {"web": "Web apps", "mobile": "Mobile apps", "backend": "Backend systems"}[kind]); s.add(f'<rect width="{W*P}" height="{H*P}" rx="12" fill="{NAVY}"/>')
+    def step(k, a, z, D=8): s.css += f"@keyframes {k}{{0%,{a}%{{opacity:0}}{a+.01}%,{z}%{{opacity:1}}{z+.01}%,100%{{opacity:0}}}}.{k}{{animation:{k} {D}s step-end infinite}}"
+    def bit(x, y, w, h, c, cls=""): im, d = cv(w, h); d.rectangle([0, 0, w, h], fill=c); s.image(im, x, y, cls)
+    if kind == "web":           # a page builds itself, block by block
+        bit(11, 7, 46, 32, "#f3ead8"); bit(11, 7, 46, 5, ORANGE); [bit(13 + i * 3, 9, 1, 1, CREAM) for i in range(3)]
+        for i, (x, y, w, h, c) in enumerate([(14, 15, 18, 3, "#1f2b3a"), (14, 20, 14, 1, "#9aa7ad"), (14, 22, 16, 1, "#9aa7ad"), (14, 25, 9, 4, "#4f8a5b"), (35, 15, 19, 14, GOLD), (14, 32, 12, 5, "#7fd1b9"), (28, 32, 12, 5, "#7fd1b9"), (42, 32, 12, 5, "#7fd1b9")]): step(f"b{i}", 4 + i * 7, 96); bit(x, y, w, h, c, f"b{i}")
+        cur = art(["w.....", "ww....", "www...", "wwww..", "wwwww.", "ww....", ".w...."], {"w": "#0b1420"})
+        s.css += "@keyframes cu{0%{transform:translate(92px,-20px)}60%{transform:translate(92px,-20px)}72%,100%{transform:none}}.cu{animation:cu 8s steps(12) infinite}"; s.image(cur, 20, 27, "cu")
+    if kind == "mobile":        # a list scrolls under a thumb
+        bit(24, 4, 20, 37, "#4c6576"); bit(25, 7, 18, 31, "#f3ead8"); bit(31, 39, 6, 1, "#f3ead8")
+        s.defs.append(f'<clipPath id="p"><rect x="{25*P}" y="{12*P}" width="{18*P}" height="{26*P}"/></clipPath>'); s.css += f"@keyframes sc{{0%,12%{{transform:none}}30%,46%{{transform:translateY({-16*P}px)}}64%,80%{{transform:translateY({-32*P}px)}}98%,100%{{transform:none}}}}.sc{{animation:sc 7s steps(8) infinite}}"
+        s.add('<g clip-path="url(#p)"><g class="sc">')
+        for i in range(8): y = 13 + i * 8; bit(27, y, 14, 6, "#ffffff"); bit(28, y + 1, 4, 4, [ORANGE, GOLD, "#7fd1b9", "#4f8a5b"][i % 4]); bit(34, y + 1, 6, 1, "#1f2b3a"); bit(34, y + 4, 4, 1, "#9aa7ad")
+        s.add("</g></g>"); bit(25, 7, 18, 5, ORANGE); bit(27, 9, 7, 1, CREAM)
+        bell = art(["..o..", ".ooo.", ".ooo.", "ooooo", "..o.."], {"o": GOLD}); s.frames([bell, Image.new("RGBA", (5, 5))], 49, 9, 1.6); s.frames([Image.new("RGBA", (5, 5)), bell], 50, 9, 1.6)
+    if kind == "backend":       # requests go in, lights answer, the disk turns
+        for i in range(3):
+            y = 8 + i * 11; bit(12, y, 28, 9, "#2f4453"); bit(12, y, 28, 1, "#4c6576"); [bit(27 + k * 3, y + 3, 2, 3, "#101b2b") for k in range(4)]
+            for k, c in enumerate(["#7fd1b9", GOLD, ORANGE]): s.css += f"@keyframes l{i}{k}{{0%{{opacity:1}}{30+k*13}%{{opacity:.15}}{60+i*9}%{{opacity:1}}}}.l{i}{k}{{animation:l{i}{k} {.8+.35*k+.2*i:.2f}s step-end infinite}}"; bit(15 + k * 3, y + 4, 2, 2, c, f"l{i}{k}")
+        db = art(["..oooooooo..", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", ".oooooooooo.", "oo........oo", "oooooooooooo", "oooooooooooo", "..oooooooo.."], {"o": GOLD}); s.image(db, 46, 22)
+        for k in range(3): s.css += f"@keyframes g{k}{{0%{{transform:none;opacity:1}}90%{{transform:translate({6*P}px,0);opacity:1}}91%,100%{{opacity:0}}}}.g{k}{{animation:g{k} 1.2s steps(6) {k*.4:.1f}s infinite}}"; bit(40, 25 + k * 4, 1, 1, "#7fd1b9", f"g{k}")
+    s.text(W * P / 2, 49 * P + 12, {"web": "Web", "mobile": "Mobile", "backend": "Backend"}[kind], "pixel", 38, CREAM, "middle"); s.save(f"build-{kind}")
 
-def flow(theme, mobile):
-    paint(theme); W, H = (MW, 412) if mobile else (840, 204)
-    s = Scene(W, H, theme, ""); s.css = "@keyframes data{to{stroke-dashoffset:-25}}.data{animation:data 1.6s linear infinite}"
-    put = lambda draw, x, y, k: (s.at(x, y, k), draw(), s.end())
-    casc = [(0, 0, 3), (46, 38, 3), (92, 76, 3)]
-    if mobile:
-        s.wire("M70 127V160", 1.4, 2.6, 30); s.wire("M262 126V143H112V160", 2.4, 3.2); s.wire("M140 184H192", 5.2, 6, 24); s.wire("M250 266V276H60V318", 7.4, 8.3); s.wire("M87 345H158", 9.2, 10.2, 18)
-        put(s.web, 1, 1, .66); put(s.phone, 230, 3, .62)
-        put(lambda: (s.box(0, 0, 198, 68, WHITE, LINE, 14), s.gates([(36, 34), (99, 34), (162, 34)], 3.3)), 1, 160, .7)
-        put(lambda: s.tables(casc, 90, 5.9), 192, 153, .7); s.hub(60, 345, 8.3); put(lambda: s.dash(10.1), 158, 283, .66)
-    else:
-        s.wire("M100 167V190H340V170", 1.4, 2.8, 10); s.wire("M277 102H318", 2.4, 3.2, 30); s.wire("M362 80H402", 5.2, 6, 30); s.wire("M537 112H572", 7.4, 8.3, 34); s.wire("M626 102H678", 9.2, 10.2, 26)
-        put(s.web, 1, 40, .66); put(s.phone, 212, 41, .62)
-        put(lambda: (s.box(0, 0, 66, 196, WHITE, LINE, 14), s.gates([(33, 35), (33, 98), (33, 161)], 3.3)), 318, 38, .67)
-        put(lambda: s.tables(casc, 90, 5.9), 402, 40, .75); s.hub(599, 102, 8.3); put(lambda: s.dash(10.1), 678, 40, .66)
-        s.crop = (0, 32, W, 164)
-    s.save(f"flow{'-m' if mobile else ''}-{theme}")
-
-# ---------- how I work: under each principle, the site's hairline behaves the way the principle says ----------
-def wave(W, y, amp, n, phase=0):
-    """A sine line that is flat at both ends, so it can settle into a straight one."""
-    q = [(x, y + amp * math.sin(math.pi * x / W) * math.sin(2 * math.pi * n * x / W + phase)) for x in range(0, W + 1, 8)]
-    return "M" + "L".join(f"{x} {v:.1f}" for x, v in q)
-def rule(theme, mobile):
-    W, H, D = MW if mobile else 840, 40, 9; y = 20
-    for key in ("correct", "clear", "fast"):
-        s = Svg(W, H, theme, ""); ink, mid = s.c["ink"], s.c["mid"]
-        st = lambda d, c, w, extra="": s.add(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" vector-effect="non-scaling-stroke" {extra}/>')
-        if key == "correct":      # two answers become the same answer
-            s.css += f"@keyframes m{{0%,8%{{transform:none}}45%,88%{{transform:scaleY(.004)}}100%{{transform:none}}}}.m{{transform-origin:0 {y}px;animation:m {D}s {EASE} infinite}}"
-            st(wave(W, y, 17, 1.5), mid, 2, 'class="m"'); st(wave(W, y, -17, 1.5), ink, 2, 'class="m"')
-        elif key == "clear":      # a tangle comes to rest as three plain lines
-            for q, (n, ph) in enumerate([(7, 0), (5, 1.8), (9, 3.4)]):
-                yy = y + (q - 1) * 7
-                s.css += f"@keyframes c{q}{{0%,{6+q*4}%{{transform:none}}{46+q*5}%,88%{{transform:scaleY(.004)}}100%{{transform:none}}}}.c{q}{{transform-origin:0 {yy}px;animation:c{q} {D}s {EASE} infinite}}"
-                st(wave(W, yy, 11, n / (2.5 if mobile else 1), ph), [ink, mid, ink][q], 2, f'class="c{q}"')
-        else:                     # now that it is straight, it can run
-            s.css += "@keyframes run{to{stroke-dashoffset:-100}}"
-            for q, (d, sp) in enumerate([(22, 1.9), (34, 1.4), (16, 1.1)]):
-                l = f"M0 {y+(q-1)*7}H{W}"; st(l, s.c["line"], 2); st(l, ink, 2, f'pathLength="100" stroke-dasharray="{d} {100-d}" style="animation:run {sp}s linear infinite"')
-        s.save(f"rule-{key}{'-m' if mobile else ''}-{theme}")
-
-# ---------- tech stack: one small file per logo, so every name stays real text in the README ----------
-STACK = {
-    "languages": [("dart", "Dart"), ("javascript", "JavaScript"), ("php", "PHP"), ("python", "Python"), ("html5", "HTML"), ("css3", "CSS")],
-    "frontend": [("flutter", "Flutter"), ("react", "React"), ("threejs", "Three.js"), ("maplibre", "MapLibre"), ("vitejs", "Vite"), ("framer", "Framer Motion")],
-    "backend": [("laravel", "Laravel"), ("nodejs", "Node.js"), ("express", "Express"), ("firebase", "Firebase"), ("jwt", "JSON Web Tokens")],
-    "databases": [("microsoftsqlserver", "SQL Server"), ("mysql", "MySQL"), ("postgresql", "PostgreSQL"), ("mongodb", "MongoDB")],
-    "tools": [("git", "Git"), ("githubactions", "GitHub Actions"), ("github", "GitHub"), ("vscode", "VS Code"), ("postman", "Postman"), ("npm", "npm")],
-    "ai": [("claudecode", "Claude Code"), ("chatgpt", "ChatGPT"), ("deepseek", "DeepSeek"), ("opencode", "OpenCode"), ("githubcopilot", "GitHub Copilot")],
-}
+# ---------- tech stack: one tile per logo, in the colours of its brand ----------
+STACK = """flutter dart laravel php javascript react vitejs threejs framer html5 css3 python nodejs express
+microsoftsqlserver postgresql mysql mongodb firebase maplibre git github githubactions vscode postman claudecode githubcopilot chatgpt""".split()
 BOUNDS = json.loads((ROOT / "logos" / "bounds.json").read_text())   # painted area of each logo, 0 to 1
-def logo(s, key, cx, cy, size):
-    raw = (ROOT / "logos" / f"{key}.svg").read_text()
-    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', raw).group(1).split()]
-    inner = re.sub(r"<title>.*?</title>", "", re.search(r"<svg[^>]*>(.*)</svg>", raw, re.S).group(1))
-    inner = re.sub(r'\bid="([^"]+)"', rf'id="{key}-\1"', inner)
-    inner = re.sub(r'url\(#([^)]+)\)', rf'url(#{key}-\1)', inner)
-    inner = re.sub(r'href="#([^"]+)"', rf'href="#{key}-\1"', inner).replace("xlink:href", "href")
-    if key == "mysql" and s.c["ink"] == "#EDEBE6": inner = inner.replace("#00618A", "#4DA3C7").replace("#00618a", "#4DA3C7")   # the brand teal, lifted for black
-    x0, y0, x1, y1 = BOUNDS[key]; w, h = x1 - x0, y1 - y0
-    # equal visual weight: same painted area, with a cap on the long side
-    k = min(size / math.sqrt(w * h), size * 1.22 / max(w, h)) / vb[2]
-    tx, ty = cx - (x0 + w / 2) * vb[2] * k, cy - (y0 + h / 2) * vb[3] * k
-    s.add(f'<g transform="translate({tx:.2f} {ty:.2f}) scale({k:.5f})" fill="{s.c["ink"]}">{inner}</g>')
+def tile(key, i):
+    raw = (ROOT / "logos" / f"{key}.svg").read_text(); vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', raw).group(1).split()]
+    inner = re.sub(r"<title>.*?</title>", "", re.search(r"<svg[^>]*>(.*)</svg>", raw, re.S).group(1)).replace("xlink:href", "href")
+    if key == "mysql": inner = re.sub("#00618a", "#6EC1E4", inner, flags=re.I)      # the brand teal, lifted for a dark tile
+    x0, y0, x1, y1 = BOUNDS[key]; w, h = x1 - x0, y1 - y0; k = min(32 / math.sqrt(w * h), 38 / max(w, h)) / vb[2]
+    s = Svg(60, 60, key); s.css = f"@keyframes u{{0%,12%,100%{{transform:none}}6%{{transform:translateY(-5px)}}}}.u{{animation:u 6s ease-in-out {i*.11:.2f}s infinite}}"
+    s.add(f'<rect width="60" height="60" rx="13" fill="{NAVY}"/><g class="u"><g transform="translate({30-(x0+w/2)*vb[2]*k:.2f} {30-(y0+h/2)*vb[3]*k:.2f}) scale({k:.5f})" fill="{CREAM}">{inner}</g></g>'); s.save(f"tech/{key}")
 
-INKED = {"threejs", "express", "framer", "github", "githubcopilot", "chatgpt", "opencode", "jwt", "mysql"}
-def stack():
-    """A slow lift passes from logo to logo through the whole list. A second file is written only where the logo is black."""
-    # on narrow screens the README swaps in the wide, empty one between logos: it fills a line, so a logo never parts from its name
-    for n, w in (("gap", 10), ("gap-m", 600)): (OUT / "tech").mkdir(exist_ok=True); (OUT / "tech" / f"{n}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="1"/>')
-    i = 0
-    for items in STACK.values():
-        for key, name in items:
-            art = {}
-            for th in ("light", "dark"):
-                s = Svg(56, 56, th, name); s.css = f"@keyframes u{{0%,14%,100%{{transform:none}}7%{{transform:translateY(-6px)}}}}.u{{animation:u 7s ease-in-out {i*.12:.2f}s infinite}}"
-                s.add('<g class="u">'); logo(s, key, 28, 30, 41); s.add("</g>"); art[th] = "".join(s.body)
-                if th == "light" or key in INKED: s.save(f"tech/{key}{'-dark' if th == 'dark' else ''}")
-            i += 1
+# ---------- links ----------
+def button(name, label, icon):
+    w = round(width(label, "pixel", 30)) + 74; s = Svg(w, 48, label); s.add(f'<rect width="{w}" height="48" rx="12" fill="{ORANGE}"/>')
+    im = art(icon, {"x": "#101b2b"}); b = io.BytesIO(); im.save(b, "PNG"); s.add(f'<image x="16" y="{24-im.height*1.25:.1f}" width="{im.width*2.5}" height="{im.height*2.5}" style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}"/>')
+    s.text(54, 34, label, "pixel", 30, "#101b2b"); s.save(f"link-{name}")
 
 if __name__ == "__main__":
-    import shutil; shutil.rmtree(OUT); OUT.mkdir()
-    silk(); stack()
-    for th in THEMES:
-        for m in (False, True): flow(th, m); rule(th, m)
+    shutil.rmtree(OUT, ignore_errors=True)
+    scene(False); scene(True)
+    for k in ("web", "mobile", "backend"): machine(k)
+    for i, k in enumerate(STACK): tile(k, i)
+    button("portfolio", "Portfolio", ["...xxxx...", ".xx.xx.xx.", ".x..xx..x.", "xxxxxxxxxx", "x...xx...x", "x...xx...x", "xxxxxxxxxx", ".x..xx..x.", ".xx.xx.xx.", "...xxxx..."])
+    button("linkedin", "LinkedIn", ["xx........", "xx........", "..........", "xx.xx.xxx.", "xx.xxxxxxx", "xx.xxx..xx", "xx.xx...xx", "xx.xx...xx", "xx.xx...xx", "xx.xx...xx"])
+    button("email", "Email", ["xxxxxxxxxxxx", "xx........xx", "x.x......x.x", "x..x....x..x", "x...x..x...x", "x....xx....x", "x..........x", "x..........x", "xxxxxxxxxxxx"])
