@@ -19,7 +19,7 @@ I start with how people already work, find where it slows them down, and build t
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/about-m-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/about-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/about-dark.svg">
-  <img alt="About me. Builds: Web apps, mobile apps and the APIs behind them. Works at: PT Gaya Makmur Tractors, on internal systems. Every day: Flutter, Laravel and SQL Server. Cares about: Data people can trust, code others can change. Interested in: Full-stack products, from schema to screen" src="./assets/about-light.svg" width="100%">
+  <img alt="About me. Role: Software engineer, across the full stack. Works at: PT Gaya Makmur Tractors, on internal systems. Cares about: Data people can trust, code others can change. Interested in: Taking a product from schema to screen" src="./assets/about-light.svg" width="100%">
 </picture></p>
 
 <br><br>
@@ -34,11 +34,74 @@ I start with how people already work, find where it slows them down, and build t
 <br><br>
 
 <p><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/areas-m-dark.svg">
-  <source media="(max-width: 600px)" srcset="./assets/areas-m-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/areas-dark.svg">
-  <img alt="Development areas. Mobile apps: Flutter apps for phone, tablet and web, built from one codebase. Web applications: Responsive interfaces in React and Flutter, from first load to error state. Backend and APIs: REST APIs in Laravel, with validation, access rules and predictable responses. Databases: Relational design and queries in SQL Server, PostgreSQL and MySQL. System integration: Connecting new apps to the databases and tools a company already has. Application architecture: Role-based systems with clear layers, so features can grow without tangling." src="./assets/areas-light.svg" width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/build-m-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/build-m-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/build-dark.svg">
+  <img alt="What I Build" src="./assets/build-light.svg" width="100%">
 </picture></p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-business-dark.svg"><img alt="Diagram of a dashboard with charts and a table" src="./assets/card-business-light.svg" width="400"></picture>
+      <br>
+      <sub><code>01</code></sub>
+      <h3>Business &amp; Internal Systems</h3>
+      <p>Dashboards, management systems and internal tools that carry a team's daily work, with every role seeing what it needs.</p>
+      <br>
+    </td>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-web-dark.svg"><img alt="Diagram of a web page changing from a wide to a narrow layout" src="./assets/card-web-light.svg" width="400"></picture>
+      <br>
+      <sub><code>02</code></sub>
+      <h3>Web Applications</h3>
+      <p>Responsive interfaces with a clear component structure, built to stay reliable when real people and real data arrive.</p>
+      <br>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-mobile-dark.svg"><img alt="Diagram of a phone app opening an item from a list" src="./assets/card-mobile-light.svg" width="400"></picture>
+      <br>
+      <sub><code>03</code></sub>
+      <h3>Mobile Applications</h3>
+      <p>Cross-platform apps in one codebase, made for people who are moving, busy and often working with one hand.</p>
+      <br>
+    </td>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-api-dark.svg"><img alt="Diagram of a request passing access, validation and logic before a response" src="./assets/card-api-light.svg" width="400"></picture>
+      <br>
+      <sub><code>04</code></sub>
+      <h3>Backend &amp; APIs</h3>
+      <p>REST APIs with authentication, role-based access and validation, and business rules kept where they can be found.</p>
+      <br>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-data-dark.svg"><img alt="Diagram of three related database tables" src="./assets/card-data-light.svg" width="400"></picture>
+      <br>
+      <sub><code>05</code></sub>
+      <h3>Data &amp; Database Systems</h3>
+      <p>Relational design, query tuning and integrity rules that keep records consistent as they grow.</p>
+      <br>
+    </td>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-flow-dark.svg"><img alt="Diagram of separate systems connected through one flow" src="./assets/card-flow-light.svg" width="400"></picture>
+      <br>
+      <sub><code>06</code></sub>
+      <h3>Workflow Automation &amp; System Integration</h3>
+      <p>Joining apps, databases and the systems a company already runs, so nobody has to enter the same thing twice.</p>
+      <br>
+    </td>
+  </tr>
+</table>
 
 <br><br>
 
@@ -46,7 +109,7 @@ I start with how people already work, find where it slows them down, and build t
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/stack-m-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/stack-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
-  <img alt="Tech stack. AI tools: Claude Code, Copilot, ChatGPT, DeepSeek, OpenCode. Languages: Dart, PHP, JavaScript, Python, HTML, CSS. Frontend and mobile: Flutter, React, Three.js, Vite, Framer Motion. Backend: Laravel, Node.js, Express, Firebase. Databases: SQL Server, PostgreSQL, MySQL, MongoDB. Tools: Git, GitHub, Actions, VS Code, Postman, npm" src="./assets/stack-light.svg" width="100%">
+  <img alt="Tech stack. AI Tools: Claude Code, Copilot, ChatGPT, DeepSeek, OpenCode. Languages: Dart, PHP, JavaScript, Python, HTML, CSS. Frontend &amp; Mobile: Flutter, React, Three.js, Vite, Framer Motion. Backend &amp; Databases: Laravel, Firebase, SQL Server, PostgreSQL, MySQL. Tools &amp; Platforms: Git, GitHub, GitHub Actions, VS Code, Postman" src="./assets/stack-light.svg" width="100%">
 </picture></p>
 
 <br><br>
@@ -71,7 +134,7 @@ I start with how people already work, find where it slows them down, and build t
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/connect-m-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/connect-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/connect-dark.svg">
-  <img alt="Let's connect" src="./assets/connect-light.svg" width="100%">
+  <img alt="Let's Connect" src="./assets/connect-light.svg" width="100%">
 </picture>
 <a href="https://chrisyesaya.github.io"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/link-portfolio-m-dark.svg">

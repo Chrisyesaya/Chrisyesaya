@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parent / "assets"
 OUT.mkdir(exist_ok=True)
 
-THEMES = {   # black, white and the greys between; nothing else
+THEMES = {   # black, white and the greys between; colour comes only from the technology logos
     "dark": dict(panel="#000000", ink="#ffffff", mute="#bdbdbd", label="#8f8f8f", line="#2b2b2b", form="#777777", hot="#ffffff"),
     "light": dict(panel="#ffffff", ink="#000000", mute="#555555", label="#6b6b6b", line="#dcdcdc", form="#bdbdbd", hot="#000000"),
 }
@@ -162,16 +162,15 @@ def title(s, t, mobile):
 
 # ---------- about ----------
 ABOUT = [
-    ("Builds", "Web apps, mobile apps and the APIs behind them"),
+    ("Role", "Software engineer, across the full stack"),
     ("Works at", "PT Gaya Makmur Tractors, on internal systems"),
-    ("Every day", "Flutter, Laravel and SQL Server"),
     ("Cares about", "Data people can trust, code others can change"),
-    ("Interested in", "Full-stack products, from schema to screen"),
+    ("Interested in", "Taking a product from schema to screen"),
 ]
 def about(theme, mobile):
     W, top = (MW, 54) if mobile else (840, 72)
     s = Svg(W, 0, theme, "About me. " + ". ".join(f"{a}: {b}" for a, b in ABOUT))
-    title(s, "About me", mobile)
+    title(s, "About Me", mobile)
     y = top
     for i, (a, b) in enumerate(ABOUT):
         rule(s, y + .5, delay=i * .45)
@@ -183,59 +182,116 @@ def about(theme, mobile):
     s.h = y
     s.save(f"about-{pre(mobile, theme)}")
 
-# ---------- development areas ----------
-AREAS = [
-    ("mobile", "Mobile apps", "Flutter apps for phone, tablet and web, built from one codebase."),
-    ("web", "Web applications", "Responsive interfaces in React and Flutter, from first load to error state."),
-    ("api", "Backend and APIs", "REST APIs in Laravel, with validation, access rules and predictable responses."),
-    ("db", "Databases", "Relational design and queries in SQL Server, PostgreSQL and MySQL."),
-    ("join", "System integration", "Connecting new apps to the databases and tools a company already has."),
-    ("arch", "Application architecture", "Role-based systems with clear layers, so features can grow without tangling."),
-]
-GLYPH_CSS = """
-@keyframes g1{0%,55%,100%{transform:none}65%,90%{transform:translateY(-20px)}}
-@keyframes g2{0%,50%,100%{transform:none}60%,90%{transform:translateY(-5px)}}
-@keyframes g3{0%,50%,100%{transform:none}60%,85%{transform:translateX(-5px)}}
-@keyframes g4{0%,50%,100%{transform:none}62%,85%{transform:translateX(9px)}}
-@keyframes g4b{0%,50%,100%{transform:none}62%,85%{transform:translateX(-9px)}}
-@keyframes g5{0%,50%,100%{transform:none}62%,85%{transform:translateX(-7px)}}
-@keyframes g6{0%,50%,100%{transform:none}62%,85%{transform:translateY(4px)}}
-""".replace("\n", "") + "".join(f".g{n}{{animation:g{n} {LIGHT}s {EASE} infinite}}" for n in ("1", "2", "3", "4", "4b", "5", "6"))
-def glyph(s, k, x, y, delay):
-    """Six marks from one kit: 56 px box, one grey form, one bright form. The bright part does the work."""
-    b, h = s.c["form"], s.c["hot"]
-    if "@keyframes g1" not in s.css: s.css += GLYPH_CSS
-    s.add(f'<g transform="translate({x} {y})">' + {
-        "mobile": f'<rect x="11" width="34" height="56" rx="9" fill="{b}"/><circle class="g1" cx="28" cy="38" r="9" fill="{h}"/>',
-        "web": f'<path d="M0 25h56v18a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="{b}"/><path class="g2" d="M9 5h38a9 9 0 0 1 9 9v6H0v-6a9 9 0 0 1 9-9z" fill="{h}"/>',
-        "api": f'<path d="M27 1v54A27 27 0 0 1 27 1z" fill="{b}"/><path class="g3" d="M32 5v46a23 23 0 0 0 0-46z" fill="{h}"/>',
-        "db": f'<g fill="{b}"><rect class="g4b" x="9" y="1" width="38" height="15" rx="7.5"/><rect class="g4b" x="9" y="40" width="38" height="15" rx="7.5"/></g><rect class="g4" x="9" y="20.5" width="38" height="15" rx="7.5" fill="{h}"/>',
-        "join": f'<circle cx="19" cy="28" r="18" fill="{b}"/><circle class="g5" cx="37.500" cy="28" r="18" fill="{h}"/>',
-        "arch": f'<rect y="30" width="26" height="26" rx="6" fill="{b}"/><rect x="30" y="30" width="26" height="26" rx="6" fill="{b}"/><rect class="g6" x="15" width="26" height="26" rx="6" fill="{h}"/>',
-    }[k].replace('" ', f'" style="animation-delay:{delay:.2f}s" ', 0) + "</g>")
-def areas(theme, mobile):
-    cols, W = (1, MW) if mobile else (2, 840)
-    top, row, gap = (54, 132, 0) if mobile else (72, 148, 48)
-    rows = math.ceil(len(AREAS) / cols); cw = (W - gap * (cols - 1)) / cols
-    s = Svg(W, top + rows * row, theme, "Development areas. " + " ".join(f"{t}: {d}" for _, t, d in AREAS))
-    title(s, "What I build", mobile)
-    for i, (k, t, d) in enumerate(AREAS):
-        x, y = (i % cols) * (cw + gap), top + (i // cols) * row
-        rule(s, y + .5, x, cw, delay=(i % cols) * .9 + (i // cols) * .45)
-        glyph(s, k, x, y + (26 if mobile else 30), 0)
-        ind = 72 if mobile else 80; tx = x + ind
-        s.text(tx, y + (38 if mobile else 45), t, "displaymid", 18.5 if mobile else 20)
-        s.para(tx, y + (62 if mobile else 72), d, cw - ind, 15 if mobile else 16, 21 if mobile else 23, fill="mute")
-    s.save(f"areas-{pre(mobile, theme)}")
+# ---------- what I build: six small moving diagrams; the words live in README.md as real text ----------
+CARD_CSS = f"{EASE} infinite"
+def frame(theme, key, label):
+    s = Svg(400, 176, theme, label)
+    s.bg, s.lo, s.mid, s.hi = ("#0a0a0a", "#262626", "#5c5c5c", "#ffffff") if theme == "dark" else ("#f5f5f5", "#dadada", "#a3a3a3", "#000000")
+    s.add(f'<rect width="400" height="176" rx="6" fill="{s.bg}"/>')
+    return s
+def box(s, x, y, w, h, fill="none", stroke=None, rx=4, cls="", style=""):
+    a = f' class="{cls}"' if cls else ""; b = f' style="{style}"' if style else ""; k = f' stroke="{stroke}" stroke-width="1.5"' if stroke else ""
+    s.add(f'<rect{a}{b} x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{k}/>')
+
+def card_business(s):          # a dashboard: bars settle, one row at a time gets attention
+    box(s, 74, 28, 252, 120, stroke=s.mid, rx=8); s.add(f'<path d="M116 28v120" stroke="{s.lo}" stroke-width="1.5"/>')
+    for i in range(4): box(s, 86, 42 + i * 17, 18, 6, s.hi if i == 0 else s.lo, rx=3)
+    s.css += "".join(f"@keyframes bar{i}{{0%,100%{{transform:scaleY({a})}}35%{{transform:scaleY({b})}}70%{{transform:scaleY({c})}}}}" for i, (a, b, c) in enumerate([(.45,.8,.6),(.7,.5,.9),(.55,.95,.7),(.9,.65,.5),(.6,.85,1)]))
+    for i in range(5):
+        s.css += f".bar{i}{{transform-box:fill-box;transform-origin:bottom;transform:scaleY({[.45,.7,.55,.9,.6][i]});animation:bar{i} 9s {CARD_CSS}}}"
+        box(s, 130 + i * 17, 42, 10, 46, s.hi if i == 3 else s.mid, rx=2, cls=f"bar{i}")
+    s.add(f'<circle cx="284" cy="65" r="20" fill="none" stroke="{s.lo}" stroke-width="7"/><circle class="arc" pathLength="100" cx="284" cy="65" r="20" fill="none" stroke="{s.hi}" stroke-width="7" stroke-dasharray="64 100" transform="rotate(-90 284 65)"/>')
+    s.css += f"@keyframes arc{{0%,100%{{stroke-dasharray:64 100}}40%{{stroke-dasharray:38 100}}70%{{stroke-dasharray:82 100}}}}.arc{{animation:arc 9s {CARD_CSS}}}"
+    for i in range(3): box(s, 130, 102 + i * 13, 180, 6, s.lo, rx=3)
+    s.css += f"@keyframes row{{0%,28%{{transform:none}}36%,61%{{transform:translateY(13px)}}69%,94%{{transform:translateY(26px)}}100%{{transform:none}}}}.row{{animation:row 9s {CARD_CSS}}}"
+    box(s, 130, 102, 62, 6, s.hi, rx=3, cls="row")
+
+def card_web(s):               # one page finding its shape on a wide and a narrow screen
+    s.css += "".join(f"@keyframes w{k}{{0%,38%,100%{{{a}}}50%,88%{{{v}}}}}.w{k}{{animation:w{k} 9s {CARD_CSS}}}" for k, a, v in [
+        ("l", "transform:none", "transform:translateX(70px)"), ("r", "transform:none", "transform:translateX(-70px)"), ("e", "transform:none", "transform:scaleX(.327)"), ("h", "transform:none", "transform:scaleX(.36)"),
+        ("a", "transform:none", "transform:translate(71px,0)"), ("b", "transform:none", "transform:translate(0,30px)"), ("c", "transform:none", "transform:translate(-71px,60px)"), ("t", "opacity:1", "opacity:0")])
+    s.css += ".wh,.we{transform-box:fill-box;transform-origin:center}"
+    k = f'fill="none" stroke="{s.mid}" stroke-width="1.5"'
+    s.add(f'<path class="wl" d="M96 24H88a8 8 0 0 0-8 8v112a8 8 0 0 0 8 8h8" {k}/><path class="wr" d="M304 24h8a8 8 0 0 1 8 8v112a8 8 0 0 1-8 8h-8" {k}/>')
+    for y in (23.25, 151.25): box(s, 96, y, 208, 1.5, s.mid, rx=0, cls="we")
+    s.add(f'<g class="wl" fill="{s.mid}"><circle cx="94" cy="35" r="2.5"/><circle cx="102" cy="35" r="2.5"/><circle cx="110" cy="35" r="2.5"/></g>')
+    box(s, 98, 47, 204, 5, s.lo, rx=2.5, cls="wh")
+    s.add('<g class="wt">')
+    for x in (98, 169, 240):
+        for i, w in enumerate((62, 62, 38)): box(s, x, 98 + i * 13, w, 5, s.lo, rx=2.5)
+    s.add("</g>")
+    for n, x, f in (("a", 98, s.hi), ("b", 169, s.mid), ("c", 240, s.mid)): box(s, x, 62, 62, 25, f, rx=4, cls="w" + n)
+
+def card_mobile(s):            # a list scrolls, a row is tapped, the detail slides in
+    s.defs.append('<clipPath id="ph"><rect x="163" y="19" width="74" height="138" rx="9"/></clipPath>')
+    s.css += (f"@keyframes sc{{0%,12%{{transform:none}}28%,46%{{transform:translateY(-34px)}}58%,86%{{transform:translate(-76px,-34px)}}100%{{transform:none}}}}.sc{{animation:sc 9s {CARD_CSS}}}"
+              f"@keyframes de{{0%,46%{{transform:translateX(78px)}}58%,86%{{transform:none}}100%{{transform:translateX(78px)}}}}.de{{transform:translateX(78px);animation:de 9s {CARD_CSS}}}"
+              "@keyframes tap{0%,37%{opacity:0;transform:scale(.3)}42%{opacity:.9;transform:scale(1)}50%,100%{opacity:0;transform:scale(1.7)}}.tap{transform-box:fill-box;transform-origin:center;animation:tap 9s ease-out infinite}")
+    box(s, 160, 16, 80, 144, stroke=s.mid, rx=12)
+    s.add('<g clip-path="url(#ph)"><g class="sc">')
+    for i in range(7):
+        y = 32 + i * 25; f = s.hi if i == 3 else s.lo
+        box(s, 170, y, 14, 14, f, rx=4); box(s, 190, y + 1, 38, 5, s.mid if i == 3 else s.lo, rx=2.5); box(s, 190, y + 9, 24, 4, s.lo, rx=2)
+    s.add('</g><g class="de">'); box(s, 162, 18, 78, 142, s.bg, rx=0); box(s, 170, 32, 60, 46, s.hi, rx=6); box(s, 170, 88, 48, 6, s.mid, rx=3)
+    for i in range(3): box(s, 170, 102 + i * 11, [60, 60, 36][i], 4, s.lo, rx=2)
+    s.add(f'</g></g><circle class="tap" opacity="0" cx="200" cy="80" r="13" fill="none" stroke="{s.hi}" stroke-width="2"/>')
+    for x, w, h, y in ((92, 44, 64, 56), (264, 52, 36, 84)): box(s, x, y, w, h, stroke=s.lo, rx=7)
+
+def card_api(s):               # a request passes three checks before it is answered
+    y = 88
+    s.add(f'<path d="M46 {y}H354" stroke="{s.lo}" stroke-width="1.5"/>')
+    s.css += "@keyframes rq{0%{transform:none;opacity:0}4%{opacity:1}14%,20%{transform:translateX(78px)}34%,40%{transform:translateX(154px)}54%,60%{transform:translateX(230px)}76%{transform:translateX(308px);opacity:1}82%,100%{transform:translateX(308px);opacity:0}}.rq{animation:rq 6s ease-in-out infinite}"
+    for i, x in enumerate((124, 200, 276)):
+        a = 13 + i * 20
+        s.css += f"@keyframes gt{i}{{0%,{a}%{{opacity:0}}{a+4}%,80%{{opacity:1}}92%,100%{{opacity:0}}}}.gt{i}{{animation:gt{i} 6s linear infinite}}"
+        box(s, x - 21, y - 34, 42, 68, s.bg, s.mid, rx=9)
+        ic = ['<path d="M-6-2v-4a6 6 0 0 1 12 0v4M-9-2H9V9H-9z"/>', '<path d="M-8 0l5.500 6L8-6"/>', '<path d="M-3-8l-6 8 6 8M3-8l6 8-6 8"/>'][i]
+        s.add(f'<g transform="translate({x} {y})" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g stroke="{s.mid}">{ic}</g><g class="gt{i}" stroke="{s.hi}">{ic}</g></g><rect class="gt{i}" x="{x-21}" y="{y-34}" width="42" height="68" rx="9" fill="none" stroke="{s.hi}" stroke-width="1.5"/>')
+    s.add(f'<circle class="rq" cx="46" cy="{y}" r="5" fill="{s.hi}"/>')
+    s.text(46, y - 14, "GET", "mono", 11, s.mid, anchor="middle"); s.text(354, y - 14, "200", "mono", 11, s.mid, anchor="middle")
+
+def card_data(s):              # three tables, and a key that has to match in all of them
+    T = [(60, 36, 4), (164, 62, 5), (268, 30, 4)]
+    links = ["M132 68H148V94H164", "M236 108H252V62H268"]
+    for d in links: s.add(f'<path d="{d}" fill="none" stroke="{s.lo}" stroke-width="1.5"/>')
+    s.css += "@keyframes ln{0%,12%{stroke-dashoffset:22}45%,100%{stroke-dashoffset:-102}}.ln{animation:ln 7s linear infinite}"
+    for i, d in enumerate(links): s.add(f'<path class="ln" style="animation-delay:{i*1.6}s" pathLength="100" d="{d}" fill="none" stroke="{s.hi}" stroke-width="2" stroke-dasharray="22 200" stroke-dashoffset="22"/>')
+    hot = {0: 1, 1: 1, 2: 1}
+    for n, (x, y, rows) in enumerate(T):
+        h = 18 + rows * 14; box(s, x, y, 72, h, s.bg, s.mid, rx=6); s.add(f'<path d="M{x} {y+18}h72" stroke="{s.mid}" stroke-width="1.5"/>'); box(s, x + 8, y + 7, 30, 5, s.hi, rx=2.5)
+        for r_ in range(rows): box(s, x + 8, y + 25 + r_ * 14, 10, 4, s.mid, rx=2); box(s, x + 24, y + 25 + r_ * 14, [34, 22, 38, 28, 32][r_], 4, s.lo, rx=2)
+        a = 8 + n * 22
+        s.css += f"@keyframes ky{n}{{0%,{a}%{{opacity:0}}{a+5}%,{a+30}%{{opacity:1}}{a+38}%,100%{{opacity:0}}}}.ky{n}{{animation:ky{n} 7s linear infinite}}"
+        r0 = [0, 0, 0][n]; box(s, x + 5, y + 21 + r0 * 14, 62, 12, stroke=s.hi, rx=4, cls=f"ky{n}")
+
+def card_flow(s):              # separate systems feeding one flow that keeps itself going
+    pts = [(78, 44), (78, 132), (322, 44), (322, 132)]
+    paths = ["M92 44H140Q152 44 152 56V76Q152 88 164 88H178", "M92 132H140Q152 132 152 120V100Q152 88 164 88H178", "M222 88H236Q248 88 248 76V56Q248 44 260 44H308", "M222 88H236Q248 88 248 100V120Q248 132 260 132H308"]
+    s.css += "@keyframes fl{0%{stroke-dashoffset:14}55%,100%{stroke-dashoffset:-104}}.fl{animation:fl 4.5s linear infinite}@keyframes tn{to{transform:rotate(360deg)}}.tn{transform-box:fill-box;transform-origin:center;animation:tn 18s linear infinite}"
+    for i, d in enumerate(paths):
+        s.add(f'<path d="{d}" fill="none" stroke="{s.lo}" stroke-width="1.5"/><path class="fl" style="animation-delay:{[0,.5,2,2.5][i]}s" pathLength="100" d="{d}" fill="none" stroke="{s.hi}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="14 200" stroke-dashoffset="14"/>')
+    for i, (x, y) in enumerate(pts):
+        box(s, x - 16, y - 16, 32, 32, s.bg, s.mid, rx=9)
+        s.add([f'<g fill="{s.mid}"><rect x="{x-7}" y="{y-7}" width="14" height="3.500" rx="1.700"/><rect x="{x-7}" y="{y-1.700}" width="14" height="3.500" rx="1.700"/><rect x="{x-7}" y="{y+3.600}" width="14" height="3.500" rx="1.700"/></g>',
+               f'<path d="M{x-6} {y-7}h8l4 4v10h-12z" fill="{s.mid}"/>', f'<circle cx="{x}" cy="{y}" r="6.500" fill="{s.mid}"/>', f'<rect x="{x-4.500}" y="{y-7.500}" width="9" height="15" rx="2.500" fill="{s.mid}"/>'][i])
+    s.add(f'<circle cx="200" cy="88" r="22" fill="{s.bg}" stroke="{s.hi}" stroke-width="1.5"/><g class="tn"><circle cx="200" cy="88" r="11" fill="none" stroke="{s.hi}" stroke-width="2.4" pathLength="100" stroke-dasharray="36 14"/></g>')
+
+CARDS = [("business", card_business, "Diagram of a dashboard with charts and a table"), ("web", card_web, "Diagram of a web page changing from a wide to a narrow layout"),
+         ("mobile", card_mobile, "Diagram of a phone app opening an item from a list"), ("api", card_api, "Diagram of a request passing access, validation and logic before a response"),
+         ("data", card_data, "Diagram of three related database tables"), ("flow", card_flow, "Diagram of separate systems connected through one flow")]
+def build(theme, mobile):
+    s = Svg(MW if mobile else 840, 56 if mobile else 73, theme, "What I Build"); title(s, "What I Build", mobile); rule(s, 54.5 if mobile else 71.5, delay=0); s.save(f"build-{pre(mobile, theme)}")
+    if mobile: return
+    for k, draw, label in CARDS:
+        s = frame(theme, k, label); draw(s); s.save(f"card-{k}-{theme}")
 
 # ---------- stack ----------
 STACK = [
-    ("AI tools", [("claudecode", "Claude Code"), ("githubcopilot", "Copilot"), ("chatgpt", "ChatGPT"), ("deepseek", "DeepSeek"), ("opencode", "OpenCode")]),
+    ("AI Tools", [("claudecode", "Claude Code"), ("githubcopilot", "Copilot"), ("chatgpt", "ChatGPT"), ("deepseek", "DeepSeek"), ("opencode", "OpenCode")]),
     ("Languages", [("dart", "Dart"), ("php", "PHP"), ("javascript", "JavaScript"), ("python", "Python"), ("html5", "HTML"), ("css3", "CSS")]),
-    ("Frontend and mobile", [("flutter", "Flutter"), ("react", "React"), ("threejs", "Three.js"), ("vitejs", "Vite"), ("framer", "Framer Motion")]),
-    ("Backend", [("laravel", "Laravel"), ("nodejs", "Node.js"), ("express", "Express"), ("firebase", "Firebase")]),
-    ("Databases", [("microsoftsqlserver", "SQL Server"), ("postgresql", "PostgreSQL"), ("mysql", "MySQL"), ("mongodb", "MongoDB")]),
-    ("Tools", [("git", "Git"), ("github", "GitHub"), ("githubactions", "Actions"), ("vscode", "VS Code"), ("postman", "Postman"), ("npm", "npm")]),
+    ("Frontend & Mobile", [("flutter", "Flutter"), ("react", "React"), ("threejs", "Three.js"), ("vitejs", "Vite"), ("framer", "Framer Motion")]),
+    ("Backend & Databases", [("laravel", "Laravel"), ("firebase", "Firebase"), ("microsoftsqlserver", "SQL Server"), ("postgresql", "PostgreSQL"), ("mysql", "MySQL")]),
+    ("Tools & Platforms", [("git", "Git"), ("github", "GitHub"), ("githubactions", "GitHub Actions"), ("vscode", "VS Code"), ("postman", "Postman")]),
 ]
 BOUNDS = json.loads((ROOT / "logos" / "bounds.json").read_text())   # painted area of each logo, 0 to 1
 def logo(s, key, cx, cy, size):
@@ -245,6 +301,7 @@ def logo(s, key, cx, cy, size):
     inner = re.sub(r'\bid="([^"]+)"', rf'id="{key}-\1"', inner)
     inner = re.sub(r'url\(#([^)]+)\)', rf'url(#{key}-\1)', inner)
     inner = re.sub(r'href="#([^"]+)"', rf'href="#{key}-\1"', inner).replace("xlink:href", "href")
+    if key == "mysql" and s.c["ink"] == "#ffffff": inner = inner.replace("#00618A", "#4DA3C7").replace("#00618a", "#4DA3C7")   # the brand teal, lifted for black
     x0, y0, x1, y1 = BOUNDS[key]; w, h = x1 - x0, y1 - y0
     # equal visual weight: same painted area, with a cap on the long side
     k = min(size / math.sqrt(w * h), size * 1.22 / max(w, h)) / vb[2]
@@ -252,32 +309,30 @@ def logo(s, key, cx, cy, size):
     s.add(f'<g transform="translate({tx:.2f} {ty:.2f}) scale({k:.5f})" fill="{s.c["ink"]}">{inner}</g>')
 
 def stack(theme, mobile):
-    W, cols, left = (MW, 3, 0) if mobile else (840, 6, 180)
-    top, cell = (54, 94) if mobile else (72, 124)
-    lab = 44 if mobile else 0
-    per = [4 if mobile and len(b) == 4 else cols for _, b in STACK]   # four logos fit one row on a phone
-    rows = [math.ceil(len(b) / c) for (_, b), c in zip(STACK, per)]
-    s = Svg(W, top + sum(r * cell + lab for r in rows) + (6 if mobile else 0), theme,
-            "Tech stack. " + ". ".join(f"{a}: {', '.join(n for _, n in b)}" for a, b in STACK))
-    title(s, "Tech stack", mobile)
-    y = top
-    s.css += ("@keyframes lift{0%,40%,100%{transform:translateY(0)}18%{transform:translateY(-5px)}}@keyframes halo{0%,42%,100%{opacity:0}18%{opacity:1}}"
-              + "".join(f".q{d}{{animation:lift {LIGHT}s ease-in-out {d*.28:.2f}s infinite}}.h{d}{{animation:halo {LIGHT}s ease-in-out {d*.28:.2f}s infinite}}" for d in range(12)))
-    s.defs.append(f'<radialGradient id="halo"><stop offset="0" stop-color="{s.c["ink"]}" stop-opacity="{.30 if theme == "dark" else .16}"/><stop offset=".45" stop-color="{s.c["ink"]}" stop-opacity="{.09 if theme == "dark" else .05}"/><stop offset="1" stop-color="{s.c["ink"]}" stop-opacity="0"/></radialGradient>')
-    for n, ((name, items), r, cols) in enumerate(zip(STACK, rows, per)):
-        pitch = (W - left) / cols
+    W, cols, left = (MW, 3, 0) if mobile else (840, 6, 172)
+    top, cell, tile = (54, 106, 58) if mobile else (72, 134, 66)
+    lab = 40 if mobile else 0
+    rows = [math.ceil(len(b) / cols) for _, b in STACK]
+    s = Svg(W, top + sum(r * cell + lab for r in rows) + 4, theme, "Tech stack. " + ". ".join(f"{a}: {', '.join(n for _, n in b)}" for a, b in STACK).replace("&", "&amp;"))
+    title(s, "Tech Stack", mobile)
+    # one slow wave crosses the wall of tiles: a tile rises 3 px and its edge catches the light
+    s.css += "@keyframes lift{0%,36%,100%{transform:none}16%{transform:translateY(-3px)}}@keyframes edge{0%,40%,100%{opacity:0}16%{opacity:1}}"
+    s.css += "".join(f".q{d}{{animation:lift 9s ease-in-out {d*.3:.1f}s infinite}}.e{d}{{animation:edge 9s ease-in-out {d*.3:.1f}s infinite}}" for d in range(12))
+    fill, edge = ("#141414", "#2b2b2b") if theme == "dark" else ("#f7f7f7", "#e2e2e2")
+    s.defs.append(f'<linearGradient id="eg" x2="1" y2="1"><stop offset="0" stop-color="{s.c["ink"]}" stop-opacity=".85"/><stop offset=".6" stop-color="{s.c["ink"]}" stop-opacity=".10"/></linearGradient>')
+    y, pitch = top, (W - left) / cols
+    for n, ((name, items), r) in enumerate(zip(STACK, rows)):
         rule(s, y + .5, delay=n * .45)
-        if mobile: s.text(0, y + 28, name, "bodymed", 14.5, "label")
-        elif name == "Frontend and mobile":
-            s.text(0, y + 57, "Frontend", "bodymed", 17, "label"); s.text(0, y + 80, "and mobile", "bodymed", 17, "label")
-        else: s.text(0, y + 68, name, "bodymed", 17, "label")
+        if mobile: s.text(0, y + 27, name, "bodymed", 14.5, "label")
+        elif "&" in name:
+            a, b = name.split(" & "); s.text(0, y + 60, a + " &", "bodymed", 16, "label"); s.text(0, y + 82, b, "bodymed", 16, "label")
+        else: s.text(0, y + 71, name, "bodymed", 16, "label")
         for j, (k, t) in enumerate(items):
-            cx = left + pitch * (j % cols + .5); cy = y + lab + (j // cols) * cell + (28 if mobile else 50)
-            d = n + j   # the wave runs along each row and down the rows, following the light above it
-            s.add(f'<circle class="h{d}" opacity="0" cx="{cx:.1f}" cy="{cy}" r="{44 if mobile else 54}" fill="url(#halo)"/><g class="q{d}">')
-            logo(s, k, cx, cy, 36 if mobile else 42)
-            s.add("</g>")
-            s.text(cx, cy + (40 if mobile else 48), t, "body", 14 if mobile else 14.5, "ink", anchor="middle")
+            cx = left + pitch * (j % cols + .5); ty = y + lab + (j // cols) * cell + (0 if mobile else 20); d = n + j
+            s.add(f'<g class="q{d}"><rect x="{cx-tile/2:.1f}" y="{ty}" width="{tile}" height="{tile}" rx="{tile*.24:.1f}" fill="{fill}" stroke="{edge}"/>'
+                  f'<rect class="e{d}" opacity="0" x="{cx-tile/2:.1f}" y="{ty}" width="{tile}" height="{tile}" rx="{tile*.24:.1f}" fill="none" stroke="url(#eg)" stroke-width="1.6"/>')
+            logo(s, k, cx, ty + tile / 2, tile * .47)
+            s.add("</g>"); s.text(cx, ty + tile + 22, t, "body", 13.5 if mobile else 14, "ink", anchor="middle")
         y += lab + r * cell
     s.save(f"stack-{pre(mobile, theme)}")
 
@@ -312,7 +367,7 @@ def philosophy(theme, mobile):
 LINKS = [("portfolio", "Portfolio", "chrisyesaya.github.io"), ("linkedin", "LinkedIn", "in/christopheryesaya"), ("email", "Email", "christopher.yesayas@gmail.com")]
 def connect(theme, mobile):
     W = MW if mobile else 840
-    s = Svg(W, 52 if mobile else 66, theme, "Let's connect"); title(s, "Let's connect", mobile); s.save(f"connect-{pre(mobile, theme)}")
+    s = Svg(W, 52 if mobile else 66, theme, "Let's Connect"); title(s, "Let's Connect", mobile); s.save(f"connect-{pre(mobile, theme)}")
     for i, (k, a, b) in enumerate(LINKS):
         H = 78 if mobile else 84
         s = Svg(W, H, theme, f"{a}: {b}"); rule(s, 1, delay=i * .45)
@@ -402,4 +457,4 @@ if __name__ == "__main__":
     for f in OUT.glob("*.svg"): f.unlink()
     for th in THEMES:
         for mob in (False, True):
-            for draw in (header, about, terminal, areas, stack, philosophy, connect, footer, nav): draw(th, mob)
+            for draw in (header, about, terminal, build, stack, philosophy, connect, footer, nav): draw(th, mob)
