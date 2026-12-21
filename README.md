@@ -16,7 +16,7 @@ I'm a software engineer who likes the whole path of a feature: the screen someon
 
 I start with how people already work, find where it slows them down, and build the simplest thing that fixes it. Then I keep it tidy, because software that lasts is software someone can still change next year.
 
-**[Portfolio](https://chrisyesaya.github.io)** &nbsp;/&nbsp; **[LinkedIn](https://www.linkedin.com/in/christopheryesaya/)** &nbsp;/&nbsp; **[Email](mailto:christopher.yesayas@gmail.com)**
+<p><a href="https://chrisyesaya.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-portfolio-dark.svg"><img alt="Portfolio" src="./assets/nav-portfolio-light.svg" height="26"></picture></a> &nbsp;&nbsp; <a href="https://www.linkedin.com/in/christopheryesaya/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-linkedin-dark.svg"><img alt="LinkedIn" src="./assets/nav-linkedin-light.svg" height="26"></picture></a> &nbsp;&nbsp; <a href="mailto:christopher.yesayas@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nav-email-dark.svg"><img alt="Email" src="./assets/nav-email-light.svg" height="26"></picture></a></p>
 
 <br><br>
 
@@ -103,5 +103,5 @@ I start with how people already work, find where it slows them down, and build t
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/footer-m-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/footer-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg">
-  <img alt="A satin ribbon moving slowly" src="./assets/footer-light.svg" width="100%">
+  <img alt="Black liquid moving slowly" src="./assets/footer-light.svg" width="100%">
 </picture></p>

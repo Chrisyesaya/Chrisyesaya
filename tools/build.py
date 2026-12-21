@@ -10,11 +10,10 @@ ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parent / "assets"
 OUT.mkdir(exist_ok=True)
 
-THEMES = {
-    "dark": dict(panel="#0b0b0d", ink="#f3f2ee", mute="#a4a8b1", line="#2a2e36", blue="#5b7cff", hot="#ff6f43"),
-    "light": dict(panel="#eef0f4", ink="#0d0e12", mute="#575c67", line="#d5d9e0", blue="#2f55e8", hot="#f4561f"),
+THEMES = {   # black, white and the greys between; nothing else
+    "dark": dict(panel="#000000", ink="#ffffff", mute="#bdbdbd", label="#8f8f8f", line="#2b2b2b", form="#777777", hot="#ffffff"),
+    "light": dict(panel="#ffffff", ink="#000000", mute="#555555", label="#6b6b6b", line="#dcdcdc", form="#bdbdbd", hot="#000000"),
 }
-BAND = "#2646e0"   # the one solid colour field on the page
 
 # ---------- text ----------
 class Font:
@@ -66,15 +65,15 @@ class Svg:
 
 
 def uri(name):
-    return "data:image/webp;base64," + base64.b64encode((ROOT / "ribbon" / f"{name}.webp").read_bytes()).decode()
+    return "data:image/webp;base64," + base64.b64encode((ROOT / "shader" / "frames" / f"{name}.webp").read_bytes()).decode()
 
 MW = 320   # GitHub leaves about 293 px for the README on a phone
 
 def pre(mobile, theme): return f"{'m-' if mobile else ''}{theme}"
 
 # ---------- motion system ----------
-# One idea everywhere: light travels left to right over cloth, and things it passes react a beat later.
-CLOTH = 10          # seconds for one full wave of the header ribbon
+# One idea everywhere: light slides over a dark liquid, and things it passes react a beat later.
+LIQUID = 12         # seconds for one loop of the shader
 LIGHT = 7           # seconds between two passes of light along a rule
 EASE = "cubic-bezier(.45,.05,.25,1)"
 
@@ -85,74 +84,37 @@ def rule(s, y, x=0, w=None, delay=None):
     if delay is None: return
     if "@keyframes run" not in s.css:
         s.css += "@keyframes run{0%{transform:translateX(0)}48%,100%{transform:translateX(var(--d))}}.run{animation:run " + f"{LIGHT}s {EASE} infinite}}"
-        s.defs.append(f'<linearGradient id="beam"><stop offset="0" stop-color="{s.c["blue"]}" stop-opacity="0"/><stop offset=".72" stop-color="{s.c["blue"]}"/><stop offset="1" stop-color="{s.c["hot"]}"/></linearGradient>')
+        s.defs.append(f'<linearGradient id="beam"><stop offset="0" stop-color="{s.c["ink"]}" stop-opacity="0"/><stop offset="1" stop-color="{s.c["ink"]}"/></linearGradient>')
     n = len(s.defs); L = min(150, w * .4)
     s.defs.append(f'<clipPath id="k{n}"><rect x="{x}" y="{y-1}" width="{w}" height="2"/></clipPath>')
     s.add(f'<g clip-path="url(#k{n})"><rect class="run" style="--d:{w+L:.0f}px;animation-delay:{delay:.2f}s" x="{x-L:.1f}" y="{y-1}" width="{L:.1f}" height="2" fill="url(#beam)"/></g>')
 
-# ---------- header: a satin ribbon that passes behind the name, then in front of it ----------
-BOXES = json.loads((ROOT / "ribbon" / "boxes.json").read_text())
-def cloth(s, key, part, n):
-    """Plays rendered frames by fading each one in over the last, so the cloth moves without steps."""
-    if "@keyframes fr" not in s.css:
-        p = 100 / n
-        s.css += (f"@keyframes fr{{0%{{opacity:0}}{p:.3f}%,{2*p:.3f}%{{opacity:1}}{2*p+.001:.3f}%,100%{{opacity:0}}}}"
-                  f"@keyframes fl{{0%{{opacity:0}}{p:.3f}%{{opacity:1}}{p+.001:.3f}%,100%{{opacity:0}}}}"
-                  f".f{{animation:fr {CLOTH}s linear infinite}}.l{{animation:fl {CLOTH}s linear infinite}}")
+# ---------- header: the name lies in a black liquid that rises around every letter ----------
+# The surface is a real shader (tools/shader/liquid.glsl) rendered to a seamless loop.
+def liquid(s, name, theme, W, H):
+    """Plays the rendered frames by fading each one in over the last, so the surface moves without steps."""
+    n = len(list((ROOT / "shader" / "frames").glob(f"{name}-{theme}-*.webp"))); p = 100 / n
+    s.css += (f"@keyframes fr{{0%{{opacity:0}}{p:.3f}%,{2*p:.3f}%{{opacity:1}}{2*p+.001:.3f}%,100%{{opacity:0}}}}"
+              f"@keyframes fl{{0%{{opacity:0}}{p:.3f}%{{opacity:1}}{p+.001:.3f}%,100%{{opacity:0}}}}"
+              f".f{{animation:fr {LIQUID}s linear infinite}}.l{{animation:fl {LIQUID}s linear infinite}}")
     for i in range(n + 1):
-        name = f"{key}-{part}-{i % n:02}"; x, y, w, h = BOXES[name]
-        d = (i - 1) * CLOTH / n - CLOTH
-        ref = f'<image id="{part}{i}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none" href="{uri(name)}"/>' if i < n else f'<use href="#{part}0"/>'
-        s.add(f'<g class="{"f" if i < n else "l"}" style="animation-delay:{d:.2f}s" opacity="{int(i == 0)}">{ref}</g>')
-
-def filament(s, d, delay, dur, w=1.2):
-    """A hair-thin line with a pulse of light running through it."""
-    s.add(f'<path d="{d}" fill="none" stroke="{s.c["blue"]}" stroke-opacity=".22" stroke-width="{w}"/>'
-          f'<path class="pulse" style="animation-duration:{dur}s;animation-delay:{delay}s" pathLength="100" d="{d}" fill="none" stroke="{s.c["hot"]}" stroke-width="{w+.5}" stroke-linecap="round" stroke-dasharray="7 93" stroke-dashoffset="7"/>')
+        ref = f'<image id="i{i}" width="{W}" height="{H}" preserveAspectRatio="none" href="{uri(f"{name}-{theme}-{i:02}")}"/>' if i < n else '<use href="#i0"/>'
+        s.add(f'<g class="{"f" if i < n else "l"}" style="animation-delay:{(i-1)*LIQUID/n-LIQUID:.2f}s" opacity="{int(i == 0)}">{ref}</g>')
 
 def header(theme, mobile):
     W, H = (MW, 290) if mobile else (840, 440)
-    key = pre(mobile, theme)
-    n = len([k for k in BOXES if k.startswith(f"{key}-back-")])
     s = Svg(W, H, theme, "Christopher Yesaya, software engineer in Jakarta, Indonesia")
-    s.css = ("@keyframes pulse{0%{stroke-dashoffset:7}70%,100%{stroke-dashoffset:-100}}.pulse{animation:pulse 8s linear infinite}"
-             "@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--x),var(--y))}}.dr{animation:drift 10s ease-in-out infinite}"
-             "@keyframes sheen{0%,30%{transform:translateX(0)}75%,100%{transform:translateX(var(--w))}}.sheen{animation:sheen 10s " + EASE + " infinite}"
-             "@keyframes aura{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--a))}}.aura{animation:aura 20s ease-in-out infinite}")
     s.defs.append(f'<clipPath id="card"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath>')
-    o = .34 if theme == "dark" else .30
-    s.defs.append(f'<radialGradient id="ga"><stop offset="0" stop-color="{s.c["blue"]}" stop-opacity="{o}"/><stop offset="1" stop-color="{s.c["blue"]}" stop-opacity="0"/></radialGradient>'
-                  f'<radialGradient id="gb"><stop offset="0" stop-color="{s.c["hot"]}" stop-opacity="{o*.62:.2f}"/><stop offset="1" stop-color="{s.c["hot"]}" stop-opacity="0"/></radialGradient>')
     s.add(f'<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="{s.c["panel"]}"/>')
-    s.add(f'<ellipse class="aura" style="--a:{W*.38:.0f}px" cx="{W*.22:.0f}" cy="{H*.86:.0f}" rx="{W*.5:.0f}" ry="{H*.62:.0f}" fill="url(#ga)"/>'
-          f'<ellipse class="aura" style="--a:{-W*.42:.0f}px" cx="{W*.86:.0f}" cy="{H*.12:.0f}" rx="{W*.42:.0f}" ry="{H*.5:.0f}" fill="url(#gb)"/>')
-    q = lambda *v: " ".join(f"{a*W:.0f} {b*H:.0f}" for a, b in v)
-    filament(s, f"M{q((-.02,.30))}C{q((.2,.02),(.34,.2),(.5,.5))}S{q((.8,.98),(1.02,.6))}", 0, 9)
-    filament(s, f"M{q((-.02,.98))}C{q((.22,.95),(.36,.62),(.52,.56))}S{q((.82,.3),(1.02,.44))}", -4.5, 11)
-    cloth(s, key, "back", n)
-    m = 20 if mobile else 40
-    size = (W - 2 * m) / (width("Christopher", "display", 1) - .055)
-    y1 = 24 + size * .73 if mobile else 38 + size * .73
-    y2 = y1 + size * .98
+    liquid(s, "header-m" if mobile else "header", theme, W, H)
+    m, top = (20, 24) if mobile else (40, 38)
+    size = (W - 2 * m) / (width("Christopher", "display", 1) - .055)   # the shader is told the same size and place
+    y1 = top + size * .73; y2 = y1 + size * .98
     s.text(m - size * .045, y1, "Christopher", "display", size)
     s.text(m - size * .01, y2, "Yesaya", "display", size)
-    # a pass of light across the letters, clipped to their shapes
-    name = "".join(s.body[-2:]).replace(f'fill="{s.c["ink"]}"', 'fill="#fff"')
-    lit = s.c["blue"] if theme == "light" else "#9fb4ff"
-    s.defs.append(f'<linearGradient id="sh"><stop offset="0" stop-color="{lit}" stop-opacity="0"/><stop offset=".5" stop-color="{lit}" stop-opacity=".85"/><stop offset="1" stop-color="{lit}" stop-opacity="0"/></linearGradient>')
-    s.defs.append(f'<mask id="nm" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">{name}</mask>')
-    b = W * .3
-    s.add(f'<g mask="url(#nm)"><g class="sheen" style="--w:{W+2*b:.0f}px"><rect x="{-b*.55:.0f}" width="{b*.55:.0f}" height="{H}" transform="skewX(-18)" fill="url(#sh)"/></g></g>')
-    cloth(s, key, "front", n)
-    # loose pieces from the same kit as the icons below, drifting at different depths
-    k = .62 if mobile else 1
-    for i, (px, py, shape, col, dx, dy, dur) in enumerate([(.93,.40,"c5","hot",-16,10,9), (.70,.36,"p","blue",14,-9,12), (.335,.70,"c4","blue",10,-14,10),
-                                             (.47,.90,"p","hot",-12,-8,13), (.60,.965,"c3","blue",18,-6,11), (.965,.93,"c4","hot",-10,-12,9)]):
-        x, y = px * W, py * H
-        body = f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{int(shape[1])*k:.1f}"' if shape[0] == "c" else f'<rect x="{x:.1f}" y="{y:.1f}" width="{20*k:.1f}" height="{7*k:.1f}" rx="{3.5*k:.1f}"'
-        s.add(f'<g class="dr" style="--x:{dx*k:.0f}px;--y:{dy*k:.0f}px;animation-duration:{dur}s;animation-delay:-{i*1.7:.1f}s">{body} fill="{s.c[col]}"/></g>')
     s.add("</g>")
-    s.save(f"header-{key}")
+    if theme == "light": s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{11.5 if mobile else 15.5}" fill="none" stroke="{s.c["line"]}"/>')
+    s.save(f"header-{pre(mobile, theme)}")
 
 # ---------- typed line under the header ----------
 ROLES = ["Software Engineer", "Web & Mobile Application Developer", "Backend & API Developer", "Full-Stack Developer"]
@@ -214,10 +176,10 @@ def about(theme, mobile):
     for i, (a, b) in enumerate(ABOUT):
         rule(s, y + .5, delay=i * .45)
         if mobile:
-            s.text(0, y + 27, a, "bodymed", 14.5, "blue")
+            s.text(0, y + 27, a, "bodymed", 14.5, "label")
             y = s.para(0, y + 51, b, W, 17, 23, font="bodymed") + 19
         else:
-            s.text(0, y + 39, a, "bodymed", 17, "blue"); s.text(190, y + 39.5, b, "displaymid", 21); y += 62
+            s.text(0, y + 39, a, "bodymed", 17, "label"); s.text(190, y + 39.5, b, "displaymid", 21); y += 62
     s.h = y
     s.save(f"about-{pre(mobile, theme)}")
 
@@ -240,8 +202,8 @@ GLYPH_CSS = """
 @keyframes g6{0%,50%,100%{transform:none}62%,85%{transform:translateY(4px)}}
 """.replace("\n", "") + "".join(f".g{n}{{animation:g{n} {LIGHT}s {EASE} infinite}}" for n in ("1", "2", "3", "4", "4b", "5", "6"))
 def glyph(s, k, x, y, delay):
-    """Six marks from one kit: 56 px box, one blue form, one orange form. The orange part does the work."""
-    b, h = s.c["blue"], s.c["hot"]
+    """Six marks from one kit: 56 px box, one grey form, one bright form. The bright part does the work."""
+    b, h = s.c["form"], s.c["hot"]
     if "@keyframes g1" not in s.css: s.css += GLYPH_CSS
     s.add(f'<g transform="translate({x} {y})">' + {
         "mobile": f'<rect x="11" width="34" height="56" rx="9" fill="{b}"/><circle class="g1" cx="28" cy="38" r="9" fill="{h}"/>',
@@ -282,9 +244,6 @@ def logo(s, key, cx, cy, size):
     inner = re.sub(r'\bid="([^"]+)"', rf'id="{key}-\1"', inner)
     inner = re.sub(r'url\(#([^)]+)\)', rf'url(#{key}-\1)', inner)
     inner = re.sub(r'href="#([^"]+)"', rf'href="#{key}-\1"', inner).replace("xlink:href", "href")
-    if key in ("github", "express", "threejs", "framer"):   # black marks follow the text colour
-        inner = re.sub(r'fill="#(181616|000|000000)"', "", inner).replace('color="#000"', f'color="{s.c["ink"]}"')
-    if key == "mysql" and s.c["ink"] == "#f3f2ee": inner = inner.replace("#00618A", "#6fb3d2").replace("#00618a", "#6fb3d2")
     x0, y0, x1, y1 = BOUNDS[key]; w, h = x1 - x0, y1 - y0
     # equal visual weight: same painted area, with a cap on the long side
     k = min(size / math.sqrt(w * h), size * 1.22 / max(w, h)) / vb[2]
@@ -303,14 +262,14 @@ def stack(theme, mobile):
     y = top
     s.css += ("@keyframes lift{0%,40%,100%{transform:translateY(0)}18%{transform:translateY(-5px)}}@keyframes halo{0%,42%,100%{opacity:0}18%{opacity:1}}"
               + "".join(f".q{d}{{animation:lift {LIGHT}s ease-in-out {d*.28:.2f}s infinite}}.h{d}{{animation:halo {LIGHT}s ease-in-out {d*.28:.2f}s infinite}}" for d in range(12)))
-    s.defs.append(f'<radialGradient id="halo"><stop offset="0" stop-color="{s.c["blue"]}" stop-opacity=".5"/><stop offset=".45" stop-color="{s.c["blue"]}" stop-opacity=".16"/><stop offset="1" stop-color="{s.c["blue"]}" stop-opacity="0"/></radialGradient>')
+    s.defs.append(f'<radialGradient id="halo"><stop offset="0" stop-color="{s.c["ink"]}" stop-opacity="{.30 if theme == "dark" else .16}"/><stop offset=".45" stop-color="{s.c["ink"]}" stop-opacity="{.09 if theme == "dark" else .05}"/><stop offset="1" stop-color="{s.c["ink"]}" stop-opacity="0"/></radialGradient>')
     for n, ((name, items), r, cols) in enumerate(zip(STACK, rows, per)):
         pitch = (W - left) / cols
         rule(s, y + .5, delay=n * .45)
-        if mobile: s.text(0, y + 28, name, "bodymed", 14.5, "blue")
+        if mobile: s.text(0, y + 28, name, "bodymed", 14.5, "label")
         elif name == "Frontend and mobile":
-            s.text(0, y + 57, "Frontend", "bodymed", 17, "blue"); s.text(0, y + 80, "and mobile", "bodymed", 17, "blue")
-        else: s.text(0, y + 68, name, "bodymed", 17, "blue")
+            s.text(0, y + 57, "Frontend", "bodymed", 17, "label"); s.text(0, y + 80, "and mobile", "bodymed", 17, "label")
+        else: s.text(0, y + 68, name, "bodymed", 17, "label")
         for j, (k, t) in enumerate(items):
             cx = left + pitch * (j % cols + .5); cy = y + lab + (j // cols) * cell + (28 if mobile else 50)
             d = n + j   # the wave runs along each row and down the rows, following the light above it
@@ -321,7 +280,7 @@ def stack(theme, mobile):
         y += lab + r * cell
     s.save(f"stack-{pre(mobile, theme)}")
 
-# ---------- philosophy: the one solid colour band ----------
+# ---------- philosophy: the page turned inside out ----------
 RULES = [
     ("Correct first.", "A total is worked out in one place, so two screens never disagree."),
     ("Clear second.", "Code should read easily for whoever opens it next, me included."),
@@ -329,22 +288,23 @@ RULES = [
 ]
 def philosophy(theme, mobile):
     W, H = (MW, 440) if mobile else (840, 380)
+    bg, fg, sub, hi, lo = ("#ffffff", "#000000", "#333333", "#d9d9d9", "#9a9a9a") if theme == "dark" else ("#000000", "#ffffff", "#d0d0d0", "#4a4a4a", "#1c1c1c")
     s = Svg(W, H, theme, "How I work. " + " ".join(f"{a} {b}" for a, b in RULES))
-    s.add(f'<rect width="{W}" height="{H}" rx="{12 if mobile else 16}" fill="{BAND}"/>')
+    s.add(f'<rect width="{W}" height="{H}" rx="{12 if mobile else 16}" fill="{bg}"/>')
     # folds of light cross the band; the three lines brighten in the order they matter
     s.css = ("@keyframes fold{to{transform:translateX(var(--w))}}.fold{animation:fold 14s linear infinite}"
-             + "".join(f"@keyframes st{i}{{0%,{i*30}%{{opacity:{1 if i == 0 else .58}}}{i*30+5}%,{i*30+28}%{{opacity:1}}{i*30+36 if i < 2 else 99}%{{opacity:.58}}100%{{opacity:{1 if i == 0 else .58}}}}}.st{i}{{animation:st{i} 9s ease-in-out infinite}}" for i in range(3)))
-    s.defs.append('<linearGradient id="fo"><stop offset="0" stop-color="#8ea6ff" stop-opacity="0"/><stop offset=".42" stop-color="#8ea6ff" stop-opacity=".34"/><stop offset=".55" stop-color="#0c1f8f" stop-opacity=".30"/><stop offset="1" stop-color="#0c1f8f" stop-opacity="0"/></linearGradient>'
+             + "".join(f"@keyframes st{i}{{0%,{i*30}%{{opacity:{1 if i == 0 else .5}}}{i*30+5}%,{i*30+28}%{{opacity:1}}{i*30+36 if i < 2 else 99}%{{opacity:.5}}100%{{opacity:{1 if i == 0 else .5}}}}}.st{i}{{animation:st{i} 9s ease-in-out infinite}}" for i in range(3)))
+    s.defs.append(f'<linearGradient id="fo"><stop offset="0" stop-color="{hi}" stop-opacity="0"/><stop offset=".42" stop-color="{hi}" stop-opacity=".75"/><stop offset=".55" stop-color="{lo}" stop-opacity=".22"/><stop offset="1" stop-color="{lo}" stop-opacity="0"/></linearGradient>'
                   f'<clipPath id="band"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath>')
     P = W * .75
     s.add(f'<g clip-path="url(#band)"><g class="fold" style="--w:{P:.0f}px">' + "".join(f'<rect x="{i*P:.0f}" width="{P*.95:.0f}" height="{H}" transform="skewX(-20)" fill="url(#fo)"/>' for i in range(-2, 3)) + '</g></g>')
     if mobile:
         for i, (a, b) in enumerate(RULES):
             y = 62 + i * 134
-            s.text(19, y, a, "display", 32, "#ffffff", cls=f"st{i}"); s.para(20, y + 30, b, W - 40, 15.5, 22, fill="#e8ecff")
+            s.text(19, y, a, "display", 32, fg, cls=f"st{i}"); s.para(20, y + 30, b, W - 40, 15.5, 22, fill=sub)
     else:
-        for i, (a, _) in enumerate(RULES): s.text(38, 92 + i * 68, a, "display", 66, "#ffffff", cls=f"st{i}")
-        for i, (_, b) in enumerate(RULES): s.para(40 + i * 260, 296, b, 232, 15.5, 22, fill="#e8ecff")
+        for i, (a, _) in enumerate(RULES): s.text(38, 92 + i * 68, a, "display", 66, fg, cls=f"st{i}")
+        for i, (_, b) in enumerate(RULES): s.para(40 + i * 260, 296, b, 232, 15.5, 22, fill=sub)
     s.save(f"philosophy-{pre(mobile, theme)}")
 
 # ---------- connect ----------
@@ -376,11 +336,10 @@ def terminal(theme, mobile):
     head = 44 if mobile else 54
     H = head + 18 + lead * (len(SESSION) + 1) + (10 if mobile else 14)
     s = Svg(W, H, theme, "Terminal: " + "; ".join(b for a, b in SESSION if a == "$"))
-    bg, edge, ink, mute = ("#0b0b0d", "#2a2e36", "#f3f2ee", "#9398a3") if theme == "dark" else ("#10131c", "#10131c", "#f3f2ee", "#9aa0ae")
-    blue, hot = THEMES["dark"]["blue"], THEMES["dark"]["hot"]
-    s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{12 if mobile else 16}" fill="{bg}" stroke="{edge}"/><path d="M1 {head}.5h{W-2}" stroke="#2a2e36"/>')
+    bg, edge, ink, mute, dim, hot = "#000000", "#2b2b2b", "#ffffff", "#a6a6a6", "#777777", "#ffffff"   # black in both themes
+    s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{12 if mobile else 16}" fill="{bg}" stroke="{edge}"/><path d="M1 {head}.5h{W-2}" stroke="#2b2b2b"/>')
     cy = head / 2
-    s.add(f'<circle class="i0" cx="{m+5}" cy="{cy}" r="5" fill="{hot}"/><rect class="i1" x="{m+18}" y="{cy-5}" width="20" height="10" rx="5" fill="{blue}"/>')
+    s.add(f'<circle class="i0" cx="{m+5}" cy="{cy}" r="5" fill="{hot}"/><rect class="i1" x="{m+18}" y="{cy-5}" width="20" height="10" rx="5" fill="{dim}"/>')
     s.text(m + 52, cy + 5, "A normal workday", "bodymed", 14 if mobile else 15.5, ink)
     adv = width("m", "mono", fs); px = m + adv * 2
     t, ev, rows = .8, [], []
@@ -406,7 +365,7 @@ def terminal(theme, mobile):
             s.add(f'<rect class="c{i}" x="{px-.5:.1f}" y="{y-fs:.1f}" width="{wd+2:.1f}" height="{fs*1.45:.1f}" fill="{bg}"/>')
             cur += [(a, px, y)] + [(a + .05 + (b - a - .05) * j / len(tx), px + adv * j, y) for j in range(1, len(tx) + 1)]
         else:
-            if k == "ok": s.add(f'<path d="M{m+1} {y-fs*.32:.1f}l{fs*.24:.1f} {fs*.26:.1f}l{fs*.42:.1f} {-fs*.52:.1f}" fill="none" stroke="{blue}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+            if k == "ok": s.add(f'<path d="M{m+1} {y-fs*.32:.1f}l{fs*.24:.1f} {fs*.26:.1f}l{fs*.42:.1f} {-fs*.52:.1f}" fill="none" stroke="{hot}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
             s.text(px, y, tx, "mono", fs, mute)
         s.add("</g>")
     y = head + 18 + lead * (len(SESSION) + .72)
@@ -419,20 +378,27 @@ def terminal(theme, mobile):
     s.add(f'<g class="cu"><rect class="bl" x="{px+1:.1f}" y="{y-fs*.86:.1f}" width="{adv*.92:.1f}" height="{fs*1.12:.1f}" fill="{hot}"/></g></g>')
     s.save(f"terminal-{pre(mobile, theme)}")
 
-# ---------- footer: the same cloth, lying flat ----------
+# ---------- footer: the same liquid, a slit of it ----------
 def footer(theme, mobile):
     W, H = (MW, 64) if mobile else (840, 96)
-    key = f"foot-{pre(mobile, theme)}"
-    s = Svg(W, H, theme, "A satin ribbon moving slowly")
-    s.defs.append(f'<linearGradient id="fe"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-                  f'<mask id="fm" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="url(#fe)"/></mask>')
-    s.add('<g mask="url(#fm)">')
-    cloth(s, key, "back", len([k for k in BOXES if k.startswith(f"{key}-back-")]))
-    s.add("</g>")
+    s = Svg(W, H, theme, "Black liquid moving slowly")
+    s.defs.append(f'<clipPath id="card"><rect width="{W}" height="{H}" rx="{12 if mobile else 16}"/></clipPath>')
+    s.add('<g clip-path="url(#card)">'); liquid(s, "footer-m" if mobile else "footer", theme, W, H); s.add("</g>")
+    if theme == "light": s.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{11.5 if mobile else 15.5}" fill="none" stroke="{s.c["line"]}"/>')
     s.save(f"footer-{pre(mobile, theme)}")
+
+# ---------- small links under the introduction, so they follow the palette instead of the browser's blue ----------
+def nav(theme, mobile):
+    if mobile: return
+    for k, a, _ in LINKS:
+        w = width(a, "bodymed", 16); W = round(w + 24)
+        s = Svg(W, 26, theme, a); c = s.c["ink"]
+        s.text(0, 17, a, "bodymed", 16)
+        s.add(f'<path d="M0 23.5h{w+15:.0f}" stroke="{s.c["label"]}"/><path d="M{w+6:.1f} 16.5l8 -8m-6.500 0h6.500v6.500" fill="none" stroke="{c}" stroke-width="1.7"/>')
+        s.save(f"nav-{k}-{theme}")
 
 if __name__ == "__main__":
     for f in OUT.glob("*.svg"): f.unlink()
     for th in THEMES:
         for mob in (False, True):
-            for draw in (header, typing, about, terminal, areas, stack, philosophy, connect, footer): draw(th, mob)
+            for draw in (header, typing, about, terminal, areas, stack, philosophy, connect, footer, nav): draw(th, mob)
