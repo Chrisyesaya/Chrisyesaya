@@ -1,73 +1,30 @@
 <p>
   <picture>
-    <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/name-m-dark.svg">
-    <source media="(max-width: 767px)" srcset="./assets/name-m-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/name-dark.svg">
-    <img src="./assets/name-light.svg" alt="Christopher Yesaya Susanto" width="100%" align="top">
-  </picture>
-  <picture>
-    <source media="(max-width: 767px)" srcset="./assets/none.svg">
-    <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/role-dark.svg 2x">
-    <source media="(max-width: 1011px)" srcset="./assets/role-light.svg 2x">
-    <source media="(max-width: 1199px) and (prefers-color-scheme: dark)" srcset="./assets/role-dark.svg 1.55x">
-    <source media="(max-width: 1199px)" srcset="./assets/role-light.svg 1.55x">
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/role-dark.svg">
-    <img src="./assets/role-light.svg" alt="Software Engineer" align="right">
+    <source media="(max-width: 480px)" srcset="./assets/header-m.svg">
+    <img src="./assets/header.svg" width="100%" alt="Christopher Yesaya Susanto. Software engineer, web, mobile and backend developer. A desk in Jakarta at sunset, drawn in pixels">
   </picture>
 </p>
 
 ### From the first tap to the last row.
 
-I'm **Christopher Yesaya Susanto**, a software engineer in Jakarta. I build business software end to end: the screen someone works in, the API behind it, and the database that has to be right.
+I'm **Christopher Yesaya Susanto**, a software engineer in Jakarta. I build business software end to end: the screen someone works in, the API behind it, and the database that has to be right. Now at **PT Gaya Makmur Tractors**, building internal web and mobile systems with Flutter and Laravel.
 
-Now at **PT Gaya Makmur Tractors**, building internal web and mobile systems with Flutter and Laravel.
+Most of my days go into systems a team opens in the morning and keeps open until they go home, so small things matter a lot. A number has to match on every page. A list has to load when the data gets big. A button has to make sense to someone who is busy.
 
-[Portfolio](https://chrisyesaya.github.io) · [LinkedIn](https://www.linkedin.com/in/christopheryesaya/) · [Email](mailto:christopher.yesayas@gmail.com)
-
-<br clear="both">
-
-## One thread through every layer
-
-<picture>
-  <source media="(max-width: 540px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 0.8x">
-  <source media="(max-width: 540px)" srcset="./assets/layers-light.svg 0.8x">
-  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 2x">
-  <source media="(max-width: 1011px)" srcset="./assets/layers-light.svg 2x">
-  <source media="(max-width: 1199px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 1.45x">
-  <source media="(max-width: 1199px)" srcset="./assets/layers-light.svg 1.45x">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg">
-  <img src="./assets/layers-light.svg" alt="Five sheets of silk, one above the other, held together by a single thread. A light runs down the thread through every sheet and comes back up." align="right">
-</picture>
-
-A feature is done when every layer agrees on it. So I follow one request the whole way: down to the data, and back up with the answer.
-
-**Application Engineering**<br>
-Someone taps a button, often standing up, with one hand free. The screen responds at once, says what is happening, and can't send the same thing twice.
-
-**Backend Engineering**<br>
-The API checks who is asking, what they may do, and whether the request makes sense. What a role can see is decided here, from the session, never from what the client sends.
-
-**Data Engineering Foundations**<br>
-One record, one source of truth. Keys and constraints catch what code forgets, and a query asks for what the screen needs and nothing more.
-
-**System Integration**<br>
-Older systems stay the source they already are. I read from them, write new data beside them, and nobody types anything twice.
-
-**Software Quality**<br>
-Then the answer travels back up, and the number on the phone, on the dashboard and in the report is the same number. If it isn't, the feature isn't done.
-
-<br clear="both">
+<a href="https://chrisyesaya.github.io"><img src="./assets/links/portfolio.svg" alt="Portfolio"></a>
+<a href="https://www.linkedin.com/in/christopheryesaya/"><img src="./assets/links/linkedin.svg" alt="LinkedIn"></a>
+<a href="mailto:christopher.yesayas@gmail.com"><img src="./assets/links/email.svg" alt="Email"></a>
 
 ## What I Build
 
-Six kinds of software, drawn with one line, because at work they are rarely separate.
+Six kinds of software. At work they are rarely separate, so here they share one desk.
 
-<picture>
-  <source media="(max-width: 540px) and (prefers-color-scheme: dark)" srcset="./assets/line-m-dark.svg">
-  <source media="(max-width: 540px)" srcset="./assets/line-m-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/line-dark.svg">
-  <img src="./assets/line-light.svg" alt="One unbroken thread sewn into silk draws a browser window, a phone, a pair of braces, a database, three linked loops and a rising bar chart. A light runs along it from the first to the last." width="100%">
-</picture>
+<p>
+  <picture>
+    <source media="(max-width: 540px)" srcset="./assets/build-m.svg">
+    <img src="./assets/build.svg" width="100%" alt="Six small machines on a desk, for web, mobile, API, database, automation and business. A cat chases a cursor past them, and each one wakes up">
+  </picture>
+</p>
 
 **Web Applications.** Dashboards, admin panels and portals, with filters that make sense and tables that stay readable when the real data arrives.
 
@@ -152,58 +109,18 @@ Six kinds of software, drawn with one line, because at work they are rarely sepa
 
 A good part of my code is written with AI tools now. What ships is still my responsibility.
 
-## How I Work
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg">
+    <img src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg" alt="A snake eating my GitHub contributions of the past year" width="100%">
+  </picture>
+</p>
 
-Three rules, in this order. When two of them disagree, the lower number wins. **MUST**, **SHOULD** and **MUST NOT** mean what they mean in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+<p>
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/night-m.svg">
+    <img src="./assets/night.svg" width="100%" alt="Let's build something. The same view of Jakarta, later that night">
+  </picture>
+</p>
 
-<picture>
-  <source media="(max-width: 440px) and (prefers-color-scheme: dark)" srcset="./assets/no-1-m-dark.svg 0.7x">
-  <source media="(max-width: 440px)" srcset="./assets/no-1-m-light.svg 0.7x">
-  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-1-dark.svg 1.5x">
-  <source media="(max-width: 1011px)" srcset="./assets/no-1-light.svg 1.5x">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/no-1-dark.svg">
-  <img src="./assets/no-1-light.svg" alt="01" align="left">
-</picture>
-
-### Correctness First
-
-Fast and wrong is still wrong. A calculation **MUST** live in one place: when two dashboards counted the same thing differently, the count moved to the server and both now read it from there. Before a number changes, every place that uses it **MUST** be listed first.<br clear="both">
-
-<picture>
-  <source media="(max-width: 440px) and (prefers-color-scheme: dark)" srcset="./assets/no-2-m-dark.svg 0.7x">
-  <source media="(max-width: 440px)" srcset="./assets/no-2-m-light.svg 0.7x">
-  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-2-dark.svg 1.5x">
-  <source media="(max-width: 1011px)" srcset="./assets/no-2-light.svg 1.5x">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/no-2-dark.svg">
-  <img src="./assets/no-2-light.svg" alt="02" align="left">
-</picture>
-
-### Clarity Second
-
-Someone else will open this file, probably on a busy day. Names **SHOULD** use the words the business uses. One module with a role setting **SHOULD** replace five copies that slowly drift apart. A refactor **SHOULD** leave a note behind: what changed, why, and what to check.<br clear="both">
-
-<picture>
-  <source media="(max-width: 440px) and (prefers-color-scheme: dark)" srcset="./assets/no-3-m-dark.svg 0.7x">
-  <source media="(max-width: 440px)" srcset="./assets/no-3-m-light.svg 0.7x">
-  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-3-dark.svg 1.5x">
-  <source media="(max-width: 1011px)" srcset="./assets/no-3-light.svg 1.5x">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/no-3-dark.svg">
-  <img src="./assets/no-3-light.svg" alt="03" align="left">
-</picture>
-
-### Performance With Purpose
-
-Measure, change one thing, measure again. A faster path **MUST NOT** change the answer, and a cache that hides a fresh edit is a bug, however quick it is. Filter in the database, load the list a page at a time, and let the screen appear before the data does.<br clear="both">
-
-## Activity
-
-The same thread, still moving. It is redrawn from my real contributions every day.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg">
-  <img src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg" alt="My GitHub contributions of the past year, crossed by a snake" width="100%">
-</picture>
-
-## If it has to be right, let's talk.
-
-[christopher.yesayas@gmail.com](mailto:christopher.yesayas@gmail.com) · [LinkedIn](https://www.linkedin.com/in/christopheryesaya/) · [chrisyesaya.github.io](https://chrisyesaya.github.io)
+Have a project or a question? Write to me at **[christopher.yesayas@gmail.com](mailto:christopher.yesayas@gmail.com)**, or find me on [LinkedIn](https://www.linkedin.com/in/christopheryesaya/).

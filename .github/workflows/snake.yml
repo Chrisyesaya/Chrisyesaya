@@ -15,12 +15,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # A green snake in the colours of the sunset in the header.
       - uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg?color_snake=#3f66ea&color_dots=#ebebeb,#c9c9c9,#9a9a9a,#666666,#2e2e2e
-            dist/github-snake-dark.svg?palette=github-dark&color_snake=#9db8ff&color_dots=#1c2026,#45464a,#74736f,#a5a39e,#d6d4cf
+            dist/github-snake.svg?color_snake=#1f7a6b&color_dots=#efe9df,#ffd9a0,#ffae66,#f0743c,#b5432b
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#7fd1b9&color_dots=#18222f,#8a4f73,#e05f5a,#ff9a4c,#ffd97a
+
+      # Square pixels instead of round dots, a body that fades towards the tail, and two eyes on the head.
+      - name: Give the snake a face
+        run: |
+          body='.s.s1{opacity:.92}.s.s2{opacity:.8}.s.s3{opacity:.66}'
+          eye='<rect class="s s0 eye" y="4.6" width="2.6" height="3.4"'
+          face() {
+            sed -i -E \
+              -e 's| r[xy]="[0-9.]+"||g' \
+              -e "s|</style>|$body.s.eye{fill:$2}</style>|" \
+              -e "s|</svg>|$eye x=\"4\"/>$eye x=\"9.4\"/></svg>|" "$1"
+          }
+          face dist/github-snake.svg '#fff1d6'
+          face dist/github-snake-dark.svg '#0b1420'
+
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output

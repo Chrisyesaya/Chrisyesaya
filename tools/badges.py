@@ -1,7 +1,6 @@
 """The tech stack: one flat badge per tool, in that tool's own colour.
 
-They are drawn here instead of fetched from a badge service, so they always load,
-and the letters are the same Archivo as the name at the top of the page.
+They are drawn here instead of fetched from a badge service, so they always load.
 """
 import re
 from typing import NamedTuple
@@ -9,7 +8,7 @@ from typing import NamedTuple
 import lettering
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.svgLib.path import parse_path
-from svg import ASSETS, HERE, number
+from pixels import ASSETS, HERE
 
 WHITE, DARK = "#ffffff", "#14181f"
 BLACK = "#24292f"  # for brands that are black: solid on a white page, still visible on a dark one
@@ -79,23 +78,28 @@ BADGES = {
     "opencode": Badge("OpenCode", "#404040"),
 }
 
+LINKS = {
+    "portfolio": Badge("Portfolio", "#ff8a4c", DARK),
+    "linkedin": Badge("LinkedIn", "#0a66c2"),
+    "email": Badge("Email", "#d93025"),
+}
+
 HEIGHT = 28
 LOGO_WIDTH, LOGO_HEIGHT = 17, 14  # the most room a logo gets
 LEFT, GAP, RIGHT = 9, 7, 10
 CAPITALS = 8  # height of the letters: a whole number, so they stay sharp on an ordinary screen
-WORDS = dict(stretch=108, spacing=1, weight=720)
+WORDS = dict(spacing=1, wdth=108, wght=720)
 
 
-def draw(name):
-    badge = BADGES[name]
+def draw(name, badge, folder):
     logo, width = place_logo(badge.logo or name)
     x = LEFT + width + GAP
     size, baseline = CAPITALS / lettering.CAP_HEIGHT, (HEIGHT + CAPITALS) / 2
     words = badge.words.upper()
     total = round(x + lettering.length(words, size, **WORDS) + RIGHT)
-    letters = "".join(lettering.letters(words, size, x, baseline, digits=2, **WORDS))
+    letters = lettering.letters(words, size, x, baseline, **WORDS)
 
-    file = ASSETS / "tech" / f"{name}.svg"
+    file = ASSETS / folder / f"{name}.svg"
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{total}" height="{HEIGHT}" viewBox="0 0 {total} {HEIGHT}" '
@@ -112,4 +116,4 @@ def place_logo(name):
     left, top, right, bottom = pen.bounds
     scale = min(LOGO_WIDTH / (right - left), LOGO_HEIGHT / (bottom - top))
     x, y = LEFT - left * scale, HEIGHT / 2 - (top + bottom) / 2 * scale
-    return f'transform="translate({number(x, 2)} {number(y, 2)}) scale({scale:.4f})" d="{shape}"', (right - left) * scale
+    return f'transform="translate({x:.2f} {y:.2f}) scale({scale:.4f})" d="{shape}"', (right - left) * scale
