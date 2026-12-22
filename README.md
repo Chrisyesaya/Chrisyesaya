@@ -1,113 +1,178 @@
-<p><picture><source media="(max-width: 600px)" srcset="./assets/header-m.svg"><img src="./assets/header.svg" width="100%" alt="Christopher Yesaya, Software Engineer. Web, mobile and backend developer. A pixel-art evening in Jakarta seen from a developer's desk"></picture></p>
-
-<p>Hi, I'm <b>Christopher</b>. I build web apps, mobile apps and the backend behind them.<br>
-Now building internal systems at <b>PT Gaya Makmur Tractors</b>, Jakarta.</p>
-
 <p>
-<a href="https://chrisyesaya.github.io"><img src="./assets/link-portfolio.svg" height="44" alt="Portfolio"></a>
-<a href="https://www.linkedin.com/in/christopheryesaya/"><img src="./assets/link-linkedin.svg" height="44" alt="LinkedIn"></a>
-<a href="mailto:christopher.yesayas@gmail.com"><img src="./assets/link-email.svg" height="44" alt="Email"></a>
+  <picture>
+    <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/name-m-dark.svg">
+    <source media="(max-width: 767px)" srcset="./assets/name-m-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/name-dark.svg">
+    <img src="./assets/name-light.svg" alt="Christopher Yesaya Susanto" width="100%" align="top">
+  </picture>
+  <picture>
+    <source media="(max-width: 767px)" srcset="./assets/none.svg">
+    <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/name-2-dark.svg 2x">
+    <source media="(max-width: 1011px)" srcset="./assets/name-2-light.svg 2x">
+    <source media="(max-width: 1199px) and (prefers-color-scheme: dark)" srcset="./assets/name-2-dark.svg 1.55x">
+    <source media="(max-width: 1199px)" srcset="./assets/name-2-light.svg 1.55x">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/name-2-dark.svg">
+    <img src="./assets/name-2-light.svg" alt="Software Engineer" align="right">
+  </picture>
 </p>
 
-### About me
+### From the first tap to the last row.
 
-I like the whole path of a feature: the screen someone taps, the API that answers, and the query that has to be right. Most of my days go into systems a team opens in the morning and keeps open until they go home, so small things matter a lot. **A number has to match on every page. A list has to load when the data gets big. A button has to make sense to someone who is busy.**
+I'm **Christopher Yesaya Susanto**, a software engineer in Jakarta. I build business software end to end: the screen someone works in, the API behind it, and the database that has to be right.
 
-I usually start by watching how people already work, find the step that slows them down, and build the simplest thing that fixes it.
+Now at **PT Gaya Makmur Tractors**, building internal web and mobile systems with Flutter and Laravel.
 
-### What I build
+[Portfolio](https://chrisyesaya.github.io) · [LinkedIn](https://www.linkedin.com/in/christopheryesaya/) · [Email](mailto:christopher.yesayas@gmail.com)
 
-<picture><source media="(max-width: 600px)" srcset="./assets/build-web-m.svg"><source media="(min-width: 601px)" srcset="./assets/build-web.svg 1.3x"><img align="left" src="./assets/build-web.svg" alt=""></picture>
+<br clear="both">
 
-**Web apps and internal systems**
+## One thread through every layer
 
-Dashboards, management systems and company tools that carry daily work. Every role signs in to its own view, and the layout holds up when real data arrives instead of sample data.
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 1x">
+  <source media="(max-width: 767px)" srcset="./assets/layers-light.svg 1x">
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 2x">
+  <source media="(max-width: 1011px)" srcset="./assets/layers-light.svg 2x">
+  <source media="(max-width: 1199px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 1.45x">
+  <source media="(max-width: 1199px)" srcset="./assets/layers-light.svg 1.45x">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg">
+  <img src="./assets/layers-light.svg" alt="Five sheets of silk, one above the other, held together by a single thread. A light runs down the thread through every sheet and comes back up." align="right">
+</picture>
 
-<code>Dashboards</code> <code>Management&nbsp;systems</code> <code>Role-based&nbsp;access</code> <code>Responsive&nbsp;layouts</code><br clear="both">
+A feature is done when every layer agrees on it. So I follow one request the whole way: down to the data, and back up with the answer.
 
-<picture><source media="(max-width: 600px)" srcset="./assets/build-mobile-m.svg"><source media="(min-width: 601px)" srcset="./assets/build-mobile.svg 1.3x"><img align="left" src="./assets/build-mobile.svg" alt=""></picture>
+**Application Engineering**<br>
+Someone taps a button, often standing up, with one hand free. The screen responds at once, says what is happening, and can't send the same thing twice.
 
-**Mobile apps**
+**Backend Engineering**<br>
+The API checks who is asking, what they may do, and whether the request makes sense. What a role can see is decided here, from the session, never from what the client sends.
 
-Cross-platform apps from one codebase, for people who are standing, moving and often working with one hand. Big targets, short flows, and clear feedback after every tap.
+**Data Engineering Foundations**<br>
+One record, one source of truth. Keys and constraints catch what code forgets, and a query asks for what the screen needs and nothing more.
 
-<code>Flutter</code> <code>One&nbsp;codebase</code> <code>Maps</code> <code>REST&nbsp;API&nbsp;integration</code><br clear="both">
+**System Integration**<br>
+Older systems stay the source they already are. I read from them, write new data beside them, and nobody types anything twice.
 
-<picture><source media="(max-width: 600px)" srcset="./assets/build-backend-m.svg"><source media="(min-width: 601px)" srcset="./assets/build-backend.svg 1.3x"><img align="left" src="./assets/build-backend.svg" alt=""></picture>
+**Software Quality**<br>
+Then the answer travels back up, and the number on the phone, on the dashboard and in the report is the same number.
 
-**Backend, databases and integration**
+<br clear="both">
 
-APIs with authentication, validation and business rules in one place. Relational data that stays consistent as it grows, and automated flows that connect systems so nobody types the same thing twice.
+## What I Build
 
-<code>REST&nbsp;APIs</code> <code>Relational&nbsp;databases</code> <code>Workflow&nbsp;automation</code> <code>System&nbsp;integration</code><br clear="both">
+Six kinds of software, drawn with one line, because at work they are rarely separate.
 
-### Tech stack
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/line-m-dark.svg">
+  <source media="(max-width: 767px)" srcset="./assets/line-m-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/line-dark.svg">
+  <img src="./assets/line-light.svg" alt="One unbroken thread sewn into silk draws a browser window, a phone, a pair of braces, a database, three linked loops and a rising bar chart. A light runs along it from the first to the last." width="100%">
+</picture>
 
-**The ones I use most**
+**Web Applications.** Dashboards, admin panels and portals, with filters that make sense and tables that stay readable when the real data arrives.
 
-<p>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/flutter.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/flutter.svg 1.1x"><img src="./assets/tech/flutter.svg" alt="Flutter"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/dart.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/dart.svg 1.1x"><img src="./assets/tech/dart.svg" alt="Dart"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/laravel.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/laravel.svg 1.1x"><img src="./assets/tech/laravel.svg" alt="Laravel"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/php.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/php.svg 1.1x"><img src="./assets/tech/php.svg" alt="PHP"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/microsoftsqlserver.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/microsoftsqlserver.svg 1.1x"><img src="./assets/tech/microsoftsqlserver.svg" alt="SQL Server"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/claudecode.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/claudecode.svg 1.1x"><img src="./assets/tech/claudecode.svg" alt="Claude Code"></picture>
-</p>
+**Mobile Applications.** Flutter apps from one codebase, for people who work away from a desk: maps, barcode scanning, forms that are quick to finish.
 
-**Frontend, 3D and maps**
+**Backend & APIs.** REST services with authentication, roles, validation and business rules in one place, so every client gets the same answer.
 
-<p>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/react.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/react.svg 1.1x"><img src="./assets/tech/react.svg" alt="React"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/javascript.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/javascript.svg 1.1x"><img src="./assets/tech/javascript.svg" alt="JavaScript"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/threejs.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/threejs.svg 1.1x"><img src="./assets/tech/threejs.svg" alt="Three.js"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/maplibre.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/maplibre.svg 1.1x"><img src="./assets/tech/maplibre.svg" alt="MapLibre"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/vitejs.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/vitejs.svg 1.1x"><img src="./assets/tech/vitejs.svg" alt="Vite"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/framer.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/framer.svg 1.1x"><img src="./assets/tech/framer.svg" alt="Framer Motion"></picture>
-</p>
+**Data & Database Systems.** Relational design, joins and query tuning in SQL Server and PostgreSQL, and the reports that sit on top of them.
 
-**Backend and data**
+**Workflow Automation & System Integration.** Reminders, reports and exports that run on rules instead of someone's memory, and systems that pass data to each other.
 
-<p>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/nodejs.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/nodejs.svg 1.1x"><img src="./assets/tech/nodejs.svg" alt="Node.js"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/express.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/express.svg 1.1x"><img src="./assets/tech/express.svg" alt="Express"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/postgresql.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/postgresql.svg 1.1x"><img src="./assets/tech/postgresql.svg" alt="PostgreSQL"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/mysql.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/mysql.svg 1.1x"><img src="./assets/tech/mysql.svg" alt="MySQL"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/mongodb.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/mongodb.svg 1.1x"><img src="./assets/tech/mongodb.svg" alt="MongoDB"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/firebase.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/firebase.svg 1.1x"><img src="./assets/tech/firebase.svg" alt="Firebase"></picture>
-</p>
+**Business & Internal Systems.** All of the above behind one login: customers, units, stock, sales and service, with each role seeing the part that is theirs.
 
-**Languages and version control**
+## Tech Stack
 
-<p>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/html5.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/html5.svg 1.1x"><img src="./assets/tech/html5.svg" alt="HTML"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/css3.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/css3.svg 1.1x"><img src="./assets/tech/css3.svg" alt="CSS"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/python.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/python.svg 1.1x"><img src="./assets/tech/python.svg" alt="Python"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/git.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/git.svg 1.1x"><img src="./assets/tech/git.svg" alt="Git"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/github.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/github.svg 1.1x"><img src="./assets/tech/github.svg" alt="GitHub"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/githubactions.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/githubactions.svg 1.1x"><img src="./assets/tech/githubactions.svg" alt="GitHub Actions"></picture>
-</p>
+**Programming Languages**<br>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/dart.svg" alt=""><br>&nbsp;Dart</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/php.svg" alt=""><br>&nbsp;PHP</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/javascript.svg" alt=""><br>&nbsp;JavaScript</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/python.svg" alt=""><br>&nbsp;Python</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/html5.svg" alt=""><br>&nbsp;HTML</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/css3.svg" alt=""><br>&nbsp;CSS</kbd>
 
-**Tools and AI**
+**Frontend & Mobile**<br>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/flutter.svg" alt=""><br>&nbsp;Flutter</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/react.svg" alt=""><br>&nbsp;React</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/threejs-dark.svg"><img src="./assets/tech/threejs.svg" alt=""></picture><br>&nbsp;Three.js</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/framer-dark.svg"><img src="./assets/tech/framer.svg" alt=""></picture><br>&nbsp;Framer&nbsp;Motion</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/vitejs.svg" alt=""><br>&nbsp;Vite</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/maplibre.svg" alt=""><br>&nbsp;MapLibre</kbd>
 
-<p>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/vscode.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/vscode.svg 1.1x"><img src="./assets/tech/vscode.svg" alt="VS Code"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/postman.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/postman.svg 1.1x"><img src="./assets/tech/postman.svg" alt="Postman"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/githubcopilot.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/githubcopilot.svg 1.1x"><img src="./assets/tech/githubcopilot.svg" alt="GitHub Copilot"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/chatgpt.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/chatgpt.svg 1.1x"><img src="./assets/tech/chatgpt.svg" alt="ChatGPT"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/deepseek.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/deepseek.svg 1.1x"><img src="./assets/tech/deepseek.svg" alt="DeepSeek"></picture>
-<picture><source media="(max-width: 1199px)" srcset="./assets/tech/opencode.svg 1.56x"><source media="(max-width: 1320px)" srcset="./assets/tech/opencode.svg 1.1x"><img src="./assets/tech/opencode.svg" alt="OpenCode"></picture>
-</p>
+**Backend & Frameworks**<br>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/laravel.svg" alt=""><br>&nbsp;Laravel</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/nodejs.svg" alt=""><br>&nbsp;Node.js</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/express-dark.svg"><img src="./assets/tech/express.svg" alt=""></picture><br>&nbsp;Express</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/firebase.svg" alt=""><br>&nbsp;Firebase</kbd>
 
-### How I work
+**Databases**<br>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/microsoftsqlserver.svg" alt=""><br>&nbsp;SQL&nbsp;Server</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/postgresql.svg" alt=""><br>&nbsp;PostgreSQL</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/mysql-dark.svg"><img src="./assets/tech/mysql.svg" alt=""></picture><br>&nbsp;MySQL</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/mongodb.svg" alt=""><br>&nbsp;MongoDB</kbd>
 
-1. **Correct first.** A total is worked out in one place, so two screens never disagree. When something breaks, I look for where it starts, not where it shows.
-2. **Clear second.** Code should make sense to whoever opens it next, me included. If it needs a long explanation, it probably needs a simpler shape.
-3. **Fast third.** Once the answer is right, I measure, then fix what is actually slow.
+**Tools & Platforms**<br>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/git.svg" alt=""><br>&nbsp;Git</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/githubactions.svg" alt=""><br>&nbsp;GitHub&nbsp;Actions</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/vscode.svg" alt=""><br>&nbsp;VS&nbsp;Code</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/postman.svg" alt=""><br>&nbsp;Postman</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/claudecode.svg" alt=""><br>&nbsp;Claude&nbsp;Code</kbd>
+<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/githubcopilot-dark.svg"><img src="./assets/tech/githubcopilot.svg" alt=""></picture><br>&nbsp;GitHub&nbsp;Copilot</kbd>
 
-### Contributions
+A good part of my code is written with AI tools now. What ships is still my responsibility.
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg"><img src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg" width="100%" alt="A snake moving across my GitHub contribution graph"></picture></p>
+## How I Work
 
-<p>Have a role, a project or a question? I'd love to hear about it: <a href="mailto:christopher.yesayas@gmail.com"><b>christopher.yesayas@gmail.com</b></a></p>
+Three rules, in this order. When two of them disagree, the lower number wins. **MUST**, **SHOULD** and **MUST NOT** mean what they mean in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
 
-<p><a href="mailto:christopher.yesayas@gmail.com"><picture><source media="(max-width: 600px)" srcset="./assets/night-m.svg"><img src="./assets/night.svg" width="100%" alt="Let's build something. The same view of Jakarta, later that night"></picture></a></p>
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/no-1-m-dark.svg">
+  <source media="(max-width: 767px)" srcset="./assets/no-1-m-light.svg">
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-1-dark.svg 1.5x">
+  <source media="(max-width: 1011px)" srcset="./assets/no-1-light.svg 1.5x">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/no-1-dark.svg">
+  <img src="./assets/no-1-light.svg" alt="01" align="left">
+</picture>
+
+### Correctness First
+
+Fast and wrong is still wrong. A calculation **MUST** live in one place: when two dashboards counted the same thing differently, the count moved to the server and both now read it from there. Before a number changes, every place that uses it **MUST** be listed first.<br clear="both">
+
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/no-2-m-dark.svg">
+  <source media="(max-width: 767px)" srcset="./assets/no-2-m-light.svg">
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-2-dark.svg 1.5x">
+  <source media="(max-width: 1011px)" srcset="./assets/no-2-light.svg 1.5x">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/no-2-dark.svg">
+  <img src="./assets/no-2-light.svg" alt="02" align="left">
+</picture>
+
+### Clarity Second
+
+Someone else will open this file, probably on a busy day. Names **SHOULD** use the words the business uses. One module with a role setting **SHOULD** replace five copies that slowly drift apart. A refactor **SHOULD** leave a note behind: what changed, why, and what to check.<br clear="both">
+
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/no-3-m-dark.svg">
+  <source media="(max-width: 767px)" srcset="./assets/no-3-m-light.svg">
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-3-dark.svg 1.5x">
+  <source media="(max-width: 1011px)" srcset="./assets/no-3-light.svg 1.5x">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/no-3-dark.svg">
+  <img src="./assets/no-3-light.svg" alt="03" align="left">
+</picture>
+
+### Performance With Purpose
+
+Measure, change one thing, measure again. A faster path **MUST NOT** change the answer, and a cache that hides a fresh edit is a bug, however quick it is. Filter in the database, load the list a page at a time, and let the screen appear before the data does.<br clear="both">
+
+## Activity
+
+The same thread, still moving. It is redrawn from my real contributions every day.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake-dark.svg">
+  <img src="https://raw.githubusercontent.com/Chrisyesaya/Chrisyesaya/output/github-snake.svg" alt="My GitHub contributions of the past year, crossed by a snake" width="100%">
+</picture>
+
+## If it has to be right, let's talk.
+
+[christopher.yesayas@gmail.com](mailto:christopher.yesayas@gmail.com) · [LinkedIn](https://www.linkedin.com/in/christopheryesaya/) · [chrisyesaya.github.io](https://chrisyesaya.github.io)
