@@ -275,7 +275,7 @@ def key(name, theme):
     scale = min(30 / painted_width, 25 / painted_height)
     x = 6 - scale * (left + x0 * width)
     y = 7 + (25 - scale * painted_height) / 2 - scale * (top + y0 * height)
-    picture = Picture(125, 48, theme)
+    picture = Picture(118, 48, theme)  # six keys fit in one row on a small laptop
     move = f"translate({number(x, 2)} {number(y, 2)}) scale({scale:.5f})"
     picture.add(f'<g transform="{move}" fill="{picture.colour["ink"]}">{logo}</g>')
     picture.save(f"tech/{name}{'-dark' if theme == 'dark' else ''}")
