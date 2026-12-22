@@ -91,8 +91,11 @@ def normals(height, flatness):
     return -dx * length, dy * length, flatness * length
 
 
-def studio(normal, theme):
-    """Black satin shows the light it throws back, white satin the shadow it holds."""
+def studio(normal, theme, paper=0.10):
+    """Black satin shows the light it throws back, white satin the shadow it holds.
+
+    paper is the grey of flat white cloth. Taken away, only the folds are left on the page.
+    """
     x, y, z = normal
     mirror = 2 * z * x, 2 * z * y, 2 * z * z - 1
 
@@ -106,7 +109,7 @@ def studio(normal, theme):
         return window**3.2 * 0.40 + window**44 * 0.42 + side**26 * 0.34 + floor**3 * 0.07
     facing = 0.5 + 0.5 * (x * -0.45 + y * 0.75 + z * 0.5) / 1.007
     shadow = 0.62 * np.maximum(1 - facing, 0) ** 1.25 + 0.16 * (1 - z)
-    return np.maximum(shadow - 0.20 * window**44 - 0.06 * window**3.2 - 0.10, 0) * 1.15
+    return np.maximum(shadow - 0.20 * window**44 - 0.06 * window**3.2 - paper, 0) * 1.15
 
 
 def letters_left_dry(height, foot, edge, limit, theme):
@@ -124,15 +127,15 @@ FRAMES = 32
 # rows are (baseline, height of the capitals) of the lines that touch the cloth
 HERO = {
     "hero": dict(
-        size=(846, 510), at=(-3.6, -1.5), zoom=1.46, scale=1.25,
-        rows=((146, 112.5), (273, 91.5), (377.5, 91.5)), role=(431.5, 40), cover=(0.29, 0.10),
+        size=(846, 370), at=(0.7, 2.3), zoom=1.06, scale=1.25,
+        rows=((82, 49),), role=(164, 40), cover=(0.27, 0.08), shade=(0.45, 0.12),
         # one sheet of cloth, cut into the two pictures GitHub can lay out
-        parts={"a": (0, 0, 846, 170), "b": (386, 170, 846, 510)},
+        parts={"a": (0, 0, 846, 112), "b": (386, 112, 846, 370)},
     ),
     "hero-m": dict(
-        size=(320, 272), at=(3.1, 1.7), zoom=1.30, scale=1.6,
-        rows=((50, 42.5), (102, 42.5), (154, 42.5)), role=(193, 28), cover=(0.25, 0.07),
-        parts={"a": (0, 0, 320, 272)},
+        size=(320, 190), at=(3.1, 1.7), zoom=0.90, scale=1.8,
+        rows=((32, 18.5),), role=(62, 18.5), cover=(0.10, 0), shade=(0.20, 0),
+        parts={"a": (0, 0, 320, 190)},
     ),
 }  # fmt: skip
 
@@ -146,10 +149,11 @@ def hero(name, theme):
 
     if name == "hero":
         # An L: a band across the top and a column on the right, so real text can sit in the corner.
-        corner = np.hypot(np.maximum(x - 386, 0), np.maximum(170 - y, 0))
-        corner[(x < 386) & (y > 170)] = 0
-        fade = smoothstep(0, 72, corner) * smoothstep(0, 46, x) * smoothstep(0, 40, width - x)
-        fade *= smoothstep(0, 30, y) * smoothstep(0, 84, height - y)
+        left, top = c["parts"]["b"][:2]
+        corner = np.hypot(np.maximum(x - left, 0) / 120, np.maximum(top - y, 0) / 64)
+        corner[(x < left) & (y > top)] = 0
+        fade = smoothstep(0, 1, corner) * smoothstep(0, 46, x) * smoothstep(0, 40, width - x)
+        fade *= smoothstep(0, 26, y) * smoothstep(0, 96, height - y)
     else:
         fade = smoothstep(0, 40, x) * smoothstep(0, 40, width - x)
         fade *= smoothstep(0, 22, y) * smoothstep(0, 70, height - y)
@@ -164,16 +168,16 @@ def hero(name, theme):
     base, cap = c["role"]
     fade *= 1 - 0.58 * smoothstep(base - cap - 26, base - cap, y) * smoothstep(base + 26, base, y)
 
-    limit = dict(cover=c["cover"], shade=(0.60, 0.18))
     for frame in range(FRAMES):
         surface = silk(u, v, frame / FRAMES)
-        light = studio(normals(surface, RELIEF * zoom / height / scale), theme) * fade
+        light = studio(normals(surface, RELIEF * zoom / height / scale), theme, paper=0.045) * fade
         # Letters always win: behind the name no light gets past a soft ceiling.
         light = light + behind_name * (0.50 * (1 - np.exp(-light / 0.50)) - light)
-        visible = letters_left_dry(surface, foot, 0.42 + 0.75 * foot, limit, theme)
+        visible = letters_left_dry(surface, foot, 0.42 + 0.75 * foot, c, theme)
         for part, (x0, y0, x1, y1) in c["parts"].items():
             cut = np.s_[round(y0 * scale) : round(y1 * scale), round(x0 * scale) : round(x1 * scale)]
-            save(f"{name}-{part}-{theme}-{frame:02d}", light[cut] * (1.4 if theme == "dark" else 1.1), 52)
+            strength, quality = (1.4, 54) if theme == "dark" else (1.25, 74)
+            save(f"{name}-{part}-{theme}-{frame:02d}", light[cut] * strength, quality)
             small = cv2.resize(visible[cut], None, fx=0.28, fy=0.28, interpolation=cv2.INTER_AREA)
             save(f"{name}-{part}-ink-{theme}-{frame:02d}", small, 60)
 

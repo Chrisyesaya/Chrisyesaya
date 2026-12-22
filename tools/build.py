@@ -22,69 +22,61 @@ def paths(shapes, attributes=lambda i: ""):
 # ---------- the name ----------
 
 LOOP = 16  # seconds, for the cloth and for the line under the name
-ROLES = [
-    "SOFTWARE ENGINEER",
-    "WEB APPLICATIONS",
-    "MOBILE APPS",
-    "BACKEND & APIS",
-    "SQL DATABASES",
-    "SYSTEM INTEGRATION",
-]
+ROLES = ("SOFTWARE ENGINEER", "WEB APPLICATIONS", "MOBILE APPS", "BACKEND & APIS", "SQL DATABASES", "SYSTEM INTEGRATION")
+ROLES_ON_PHONE = tuple(role.replace("APPS", "APPLICATIONS") for role in ROLES)  # a flatter line has room for it
 
 
 def hero(theme):
     # Two pictures on a desktop, laid out around the introduction, and one on a phone.
-    first = Picture(846, 170, theme)
-    draw_name(first, "hero-a", [("CHRISTOPHER", 164, -3, 146, 846)])
-    first.save(f"name-{theme}")
+    name = Picture(846, 112, theme)
+    draw_name(name, "hero-a", "CHRISTOPHER YESAYA SUSANTO", 72.8, 0, 82, 846)
+    name.save(f"name-{theme}")
 
-    rest = Picture(460, 340, theme)
-    draw_name(rest, "hero-b", [("YESAYA", 133.4, 0, 103, 458), ("SUSANTO", 133.4, 0, 207.5, 458)])
-    draw_roles(rest, 1.5, 261.5, 58.4, 457)
-    rest.save(f"name-2-{theme}")
+    role = Picture(460, 258, theme)
+    lay_cloth(role, "hero-b")
+    draw_roles(role, ROLES, 1.5, 52, 58.4, 457)
+    role.save(f"role-{theme}")
 
-    phone = Picture(320, 272, theme)
-    rows = (("CHRISTOPHER", 50), ("YESAYA", 102), ("SUSANTO", 154))
-    draw_name(phone, "hero-m-a", [(word, 62, 0, y, 319) for word, y in rows])
-    draw_roles(phone, 1, 193, 40.6, 317.5)
+    phone = Picture(320, 190, theme)
+    draw_name(phone, "hero-m-a", "CHRISTOPHER YESAYA SUSANTO", 27.4, 0, 32, 319)
+    draw_roles(phone, ROLES_ON_PHONE, 0, 62, 27.4, 319)
     phone.save(f"name-m-{theme}")
 
 
-def draw_name(picture, render, lines):
-    """The cloth, and a name that comes up out of it once and then stays."""
-    ink = picture.colour["ink"]
-    everything = f'<rect width="{picture.width}" height="{picture.height}" fill="#fff"/>'
+def lay_cloth(picture, render):
     picture.mask("cloth", picture.film(f"{render}-{picture.theme}", LOOP))
+    picture.flood(picture.colour["ink"], "cloth")
+
+
+def draw_name(picture, render, text, size, x, y, width):
+    """The cloth, and a name that comes up out of it once and then stays."""
+    lay_cloth(picture, render)
+    everything = f'<rect width="{picture.width}" height="{picture.height}" fill="#fff"/>'
     picture.mask("dry", everything + picture.film(f"{render}-ink-{picture.theme}", LOOP))
-    picture.flood(ink, "cloth")
-
-    picture.css += "@keyframes rise{from{transform:translateY(var(--depth))}}"
+    picture.defs.append(
+        f'<clipPath id="line"><rect x="-20" y="{number(y - size)}" '
+        f'width="{picture.width + 40}" height="{number(size + 2.5)}"/></clipPath>'
+    )
+    picture.css += f"@keyframes rise{{from{{transform:translateY({number(size * 0.24)}px)}}}}"
     picture.css += f".rise{{animation:rise 1.5s {EASE} backwards}}"
-    picture.add(f'<g mask="url(#dry)" fill="{ink}">')
-    for row, (text, size, x, y, width) in enumerate(lines):
-        picture.defs.append(
-            f'<clipPath id="row{row}"><rect x="-20" y="{number(y - size)}" '
-            f'width="{picture.width + 40}" height="{number(size + 2.5)}"/></clipPath>'
-        )
-        delay = lambda i: f' class="rise" style="animation-delay:{number(0.1 + row * 0.12 + i * 0.035, 2)}s"'
-        shapes = lettering.justified(text, size, x, y, width)
-        picture.add(f'<g clip-path="url(#row{row})" style="--depth:{number(size * 0.24)}px">{paths(shapes, delay)}</g>')
-    picture.add("</g>")
+    delay = lambda i: f' class="rise" style="animation-delay:{number(0.1 + i * 0.03, 2)}s"'
+    shapes = paths(lettering.justified(text, size, x, y, width), delay)
+    picture.add(f'<g mask="url(#dry)" fill="{picture.colour["ink"]}"><g clip-path="url(#line)">{shapes}</g></g>')
 
 
-def draw_roles(picture, x, y, size, width):
+def draw_roles(picture, roles, x, y, size, width):
     """One line, one length, six readings. The letters change width so the line never does."""
     cap = size * lettering.CAP_HEIGHT
     picture.defs.append(
         f'<clipPath id="roles"><rect x="{number(x - 4)}" y="{number(y - cap - 3)}" '
-        f'width="{number(width + 8)}" height="{number(cap + 6)}"/></clipPath>'
+        f'width="{number(width + 8)}" height="{number(cap + 10)}"/></clipPath>'
     )
-    above, below = (f"transform:translateY({sign}{number(cap + 8)}px)" for sign in ("-", ""))
+    above, below = (f"transform:translateY({sign}{number(cap + 13)}px)" for sign in ("-", ""))
     first_stays = 4
-    others_stay = (LOOP - first_stays - 1) / (len(ROLES) - 1)
+    others_stay = (LOOP - first_stays - 1) / (len(roles) - 1)
 
     picture.add(f'<g clip-path="url(#roles)" fill="{picture.colour["ink"]}">')
-    for i, text in enumerate(ROLES):
+    for i, text in enumerate(roles):
         if i == 0:
             leave, enter = first_stays, LOOP - 1
             frames = [(0, STILL), (leave, f"{STILL};{EASED}"), (leave + 0.8, above)]
@@ -294,7 +286,7 @@ def key(name, theme):
 
 def numeral(value, theme, mobile):
     """A large number, its foot in the cloth. The space below it keeps the text beside it in one column."""
-    picture = Picture(320, 84, theme) if mobile else Picture(176, 186, theme)
+    picture = Picture(320, 84, theme) if mobile else Picture(176, 164, theme)
     size, base, scale = (92, 72, 0.62) if mobile else (150, 114, 1)
     render = lambda kind: image(RENDERS / f"no-{kind}{theme}-{value}.webp", 0, 0, 176 * scale, 128 * scale)
     everything = f'<rect width="{picture.width}" height="{picture.height}" fill="#fff"/>'

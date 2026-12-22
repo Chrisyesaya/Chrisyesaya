@@ -7,12 +7,12 @@
   </picture>
   <picture>
     <source media="(max-width: 767px)" srcset="./assets/none.svg">
-    <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/name-2-dark.svg 2x">
-    <source media="(max-width: 1011px)" srcset="./assets/name-2-light.svg 2x">
-    <source media="(max-width: 1199px) and (prefers-color-scheme: dark)" srcset="./assets/name-2-dark.svg 1.55x">
-    <source media="(max-width: 1199px)" srcset="./assets/name-2-light.svg 1.55x">
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/name-2-dark.svg">
-    <img src="./assets/name-2-light.svg" alt="Software Engineer" align="right">
+    <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/role-dark.svg 2x">
+    <source media="(max-width: 1011px)" srcset="./assets/role-light.svg 2x">
+    <source media="(max-width: 1199px) and (prefers-color-scheme: dark)" srcset="./assets/role-dark.svg 1.55x">
+    <source media="(max-width: 1199px)" srcset="./assets/role-light.svg 1.55x">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/role-dark.svg">
+    <img src="./assets/role-light.svg" alt="Software Engineer" align="right">
   </picture>
 </p>
 
@@ -54,7 +54,7 @@ One record, one source of truth. Keys and constraints catch what code forgets, a
 Older systems stay the source they already are. I read from them, write new data beside them, and nobody types anything twice.
 
 **Software Quality**<br>
-Then the answer travels back up, and the number on the phone, on the dashboard and in the report is the same number.
+Then the answer travels back up, and the number on the phone, on the dashboard and in the report is the same number. If it isn't, the feature isn't done.
 
 <br clear="both">
 
@@ -84,40 +84,40 @@ Six kinds of software, drawn with one line, because at work they are rarely sepa
 ## Tech Stack
 
 **Programming Languages**<br>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/dart.svg" alt=""><br>&nbsp;Dart</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/php.svg" alt=""><br>&nbsp;PHP</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/javascript.svg" alt=""><br>&nbsp;JavaScript</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/python.svg" alt=""><br>&nbsp;Python</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/html5.svg" alt=""><br>&nbsp;HTML</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/css3.svg" alt=""><br>&nbsp;CSS</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/dart.svg" alt=""></picture><br>&nbsp;Dart</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/php.svg" alt=""></picture><br>&nbsp;PHP</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/javascript.svg" alt=""></picture><br>&nbsp;JavaScript</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/python.svg" alt=""></picture><br>&nbsp;Python</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/html5.svg" alt=""></picture><br>&nbsp;HTML</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/css3.svg" alt=""></picture><br>&nbsp;CSS</kbd>
 
 **Frontend & Mobile**<br>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/flutter.svg" alt=""><br>&nbsp;Flutter</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/react.svg" alt=""><br>&nbsp;React</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/threejs-dark.svg"><img src="./assets/tech/threejs.svg" alt=""></picture><br>&nbsp;Three.js</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/framer-dark.svg"><img src="./assets/tech/framer.svg" alt=""></picture><br>&nbsp;Framer&nbsp;Motion</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/vitejs.svg" alt=""><br>&nbsp;Vite</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/maplibre.svg" alt=""><br>&nbsp;MapLibre</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/flutter.svg" alt=""></picture><br>&nbsp;Flutter</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/react.svg" alt=""></picture><br>&nbsp;React</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/threejs-dark.svg"><img src="./assets/tech/threejs.svg" alt=""></picture><br>&nbsp;Three.js</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/framer-dark.svg"><img src="./assets/tech/framer.svg" alt=""></picture><br>&nbsp;Framer&nbsp;Motion</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/vitejs.svg" alt=""></picture><br>&nbsp;Vite</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/maplibre.svg" alt=""></picture><br>&nbsp;MapLibre</kbd>
 
 **Backend & Frameworks**<br>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/laravel.svg" alt=""><br>&nbsp;Laravel</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/nodejs.svg" alt=""><br>&nbsp;Node.js</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/express-dark.svg"><img src="./assets/tech/express.svg" alt=""></picture><br>&nbsp;Express</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/firebase.svg" alt=""><br>&nbsp;Firebase</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/laravel.svg" alt=""></picture><br>&nbsp;Laravel</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/nodejs.svg" alt=""></picture><br>&nbsp;Node.js</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/express-dark.svg"><img src="./assets/tech/express.svg" alt=""></picture><br>&nbsp;Express</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/firebase.svg" alt=""></picture><br>&nbsp;Firebase</kbd>
 
 **Databases**<br>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/microsoftsqlserver.svg" alt=""><br>&nbsp;SQL&nbsp;Server</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/postgresql.svg" alt=""><br>&nbsp;PostgreSQL</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/mysql-dark.svg"><img src="./assets/tech/mysql.svg" alt=""></picture><br>&nbsp;MySQL</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/mongodb.svg" alt=""><br>&nbsp;MongoDB</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/microsoftsqlserver.svg" alt=""></picture><br>&nbsp;SQL&nbsp;Server</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/postgresql.svg" alt=""></picture><br>&nbsp;PostgreSQL</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/mysql-dark.svg"><img src="./assets/tech/mysql.svg" alt=""></picture><br>&nbsp;MySQL</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/mongodb.svg" alt=""></picture><br>&nbsp;MongoDB</kbd>
 
 **Tools & Platforms**<br>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/git.svg" alt=""><br>&nbsp;Git</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/githubactions.svg" alt=""><br>&nbsp;GitHub&nbsp;Actions</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/vscode.svg" alt=""><br>&nbsp;VS&nbsp;Code</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/postman.svg" alt=""><br>&nbsp;Postman</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><img src="./assets/tech/claudecode.svg" alt=""><br>&nbsp;Claude&nbsp;Code</kbd>
-<img src="./assets/tech/gap.svg" align="middle" alt=""><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/githubcopilot-dark.svg"><img src="./assets/tech/githubcopilot.svg" alt=""></picture><br>&nbsp;GitHub&nbsp;Copilot</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/git.svg" alt=""></picture><br>&nbsp;Git</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/githubactions.svg" alt=""></picture><br>&nbsp;GitHub&nbsp;Actions</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/vscode.svg" alt=""></picture><br>&nbsp;VS&nbsp;Code</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/postman.svg" alt=""></picture><br>&nbsp;Postman</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/claudecode.svg" alt=""></picture><br>&nbsp;Claude&nbsp;Code</kbd>
+<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/githubcopilot-dark.svg"><img src="./assets/tech/githubcopilot.svg" alt=""></picture><br>&nbsp;GitHub&nbsp;Copilot</kbd>
 
 A good part of my code is written with AI tools now. What ships is still my responsibility.
 
