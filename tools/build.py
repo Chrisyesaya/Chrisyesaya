@@ -5,11 +5,11 @@
     python tools/build.py
 """
 import json
-import re
 
+import badges
 import lettering
 import thread
-from svg import ASSETS, EASE, HERE, RENDERS, SHEETS, THEMES, Picture, image, number
+from svg import EASE, RENDERS, SHEETS, THEMES, Picture, image, number
 
 EASED = f"animation-timing-function:{EASE}"
 STILL = "transform:none"
@@ -251,36 +251,6 @@ def line(theme, mobile):
     picture.save(f"{name}-{theme}")
 
 
-# ---------- tech stack: the logo on each key. Its name is real text in the README ----------
-
-PAINTED = json.loads((HERE / "logos" / "bounds.json").read_text())  # painted area of each logo, 0 to 1
-ON_DARK = {  # logos that would disappear on a dark page: black turns to bone, MySQL gets its lighter blue
-    "threejs": None,
-    "express": None,
-    "framer": None,
-    "githubcopilot": None,
-    "mysql": ("#00618A", "#2a9fc9"),
-}
-
-
-def key(name, theme):
-    source = (HERE / "logos" / f"{name}.svg").read_text()
-    left, top, width, height = (float(v) for v in re.search(r'viewBox="([^"]+)"', source).group(1).split())
-    logo = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", source, flags=re.S)
-    if theme == "dark" and ON_DARK[name]:
-        logo = logo.replace(*ON_DARK[name])
-
-    x0, y0, x1, y1 = PAINTED[name]
-    painted_width, painted_height = (x1 - x0) * width, (y1 - y0) * height
-    scale = min(30 / painted_width, 25 / painted_height)
-    x = 6 - scale * (left + x0 * width)
-    y = 7 + (25 - scale * painted_height) / 2 - scale * (top + y0 * height)
-    picture = Picture(118, 48, theme)  # six keys fit in one row on a small laptop
-    move = f"translate({number(x, 2)} {number(y, 2)}) scale({scale:.5f})"
-    picture.add(f'<g transform="{move}" fill="{picture.colour["ink"]}">{logo}</g>')
-    picture.save(f"tech/{name}{'-dark' if theme == 'dark' else ''}")
-
-
 # ---------- how I work ----------
 
 
@@ -305,7 +275,6 @@ def spacer(name, height):
 
 if __name__ == "__main__":
     spacer("none", 1)  # stands in for a picture that a phone does not need
-    spacer("tech/gap", 78)  # a little air between rows of keys
     for theme in THEMES:
         hero(theme)
         layers(theme)
@@ -313,6 +282,5 @@ if __name__ == "__main__":
             line(theme, mobile)
             for value in (1, 2, 3):
                 numeral(value, theme, mobile)
-        for file in sorted((HERE / "logos").glob("*.svg")):
-            if theme == "light" or file.stem in ON_DARK:
-                key(file.stem, theme)
+    for name in badges.BADGES:
+        badges.draw(name)

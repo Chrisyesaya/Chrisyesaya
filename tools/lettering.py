@@ -28,10 +28,10 @@ def _load():
 FACE = _load()
 
 
-def _shape(text, stretch):
+def _shape(text, stretch, weight=WEIGHT):
     """Glyphs, their positions and the total length, in font units."""
     font = hb.Font(FACE)
-    font.set_variations({"wght": WEIGHT, "wdth": stretch})
+    font.set_variations({"wght": weight, "wdth": stretch})
     buffer = hb.Buffer()
     buffer.add_str(text)
     buffer.guess_segment_properties()
@@ -56,13 +56,17 @@ def fit(text, size, width):
     return low, (width - _shape(text, low)[2] * scale) / max(1, len(text) - 1)
 
 
-def letters(text, size, x, y, stretch=NARROWEST, spacing=0):
+def length(text, size, stretch, spacing=0, weight=WEIGHT):
+    return _shape(text, stretch, weight)[2] * size / FACE.upem + spacing * (len(text) - 1)
+
+
+def letters(text, size, x, y, stretch=NARROWEST, spacing=0, weight=WEIGHT, digits=1):
     """One SVG path per letter, already at its final size and place."""
-    font, glyphs, _ = _shape(text, stretch)
+    font, glyphs, _ = _shape(text, stretch, weight)
     scale = size / FACE.upem
     paths = []
     for i, (glyph, offset) in enumerate(glyphs):
-        pen = SVGPathPen(None, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip(".") or "0")
+        pen = SVGPathPen(None, ntos=lambda v: f"{v:.{digits}f}".rstrip("0").rstrip(".") or "0")
         place = (scale, 0, 0, -scale, x + offset * scale + spacing * i, y)
         font.draw_glyph_with_pen(glyph, TransformPen(pen, place))
         if pen.getCommands():

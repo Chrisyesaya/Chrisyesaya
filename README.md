@@ -29,8 +29,8 @@ Now at **PT Gaya Makmur Tractors**, building internal web and mobile systems wit
 ## One thread through every layer
 
 <picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 1x">
-  <source media="(max-width: 767px)" srcset="./assets/layers-light.svg 1x">
+  <source media="(max-width: 540px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 0.8x">
+  <source media="(max-width: 540px)" srcset="./assets/layers-light.svg 0.8x">
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 2x">
   <source media="(max-width: 1011px)" srcset="./assets/layers-light.svg 2x">
   <source media="(max-width: 1199px) and (prefers-color-scheme: dark)" srcset="./assets/layers-dark.svg 1.45x">
@@ -63,8 +63,8 @@ Then the answer travels back up, and the number on the phone, on the dashboard a
 Six kinds of software, drawn with one line, because at work they are rarely separate.
 
 <picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/line-m-dark.svg">
-  <source media="(max-width: 767px)" srcset="./assets/line-m-light.svg">
+  <source media="(max-width: 540px) and (prefers-color-scheme: dark)" srcset="./assets/line-m-dark.svg">
+  <source media="(max-width: 540px)" srcset="./assets/line-m-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/line-dark.svg">
   <img src="./assets/line-light.svg" alt="One unbroken thread sewn into silk draws a browser window, a phone, a pair of braces, a database, three linked loops and a rising bar chart. A light runs along it from the first to the last." width="100%">
 </picture>
@@ -83,41 +83,72 @@ Six kinds of software, drawn with one line, because at work they are rarely sepa
 
 ## Tech Stack
 
-**Programming Languages**<br>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/dart.svg" alt=""></picture><br>&nbsp;Dart</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/php.svg" alt=""></picture><br>&nbsp;PHP</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/javascript.svg" alt=""></picture><br>&nbsp;JavaScript</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/python.svg" alt=""></picture><br>&nbsp;Python</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/html5.svg" alt=""></picture><br>&nbsp;HTML</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/css3.svg" alt=""></picture><br>&nbsp;CSS</kbd>
+#### Programming Languages
 
-**Frontend & Mobile**<br>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/flutter.svg" alt=""></picture><br>&nbsp;Flutter</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/react.svg" alt=""></picture><br>&nbsp;React</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/threejs-dark.svg"><img src="./assets/tech/threejs.svg" alt=""></picture><br>&nbsp;Three.js</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/framer-dark.svg"><img src="./assets/tech/framer.svg" alt=""></picture><br>&nbsp;Framer&nbsp;Motion</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/vitejs.svg" alt=""></picture><br>&nbsp;Vite</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/maplibre.svg" alt=""></picture><br>&nbsp;MapLibre</kbd>
+<picture><img src="./assets/tech/dart.svg" alt="Dart"></picture>
+<picture><img src="./assets/tech/php.svg" alt="PHP"></picture>
+<picture><img src="./assets/tech/javascript.svg" alt="JavaScript"></picture>
+<picture><img src="./assets/tech/python.svg" alt="Python"></picture>
+<picture><img src="./assets/tech/sql.svg" alt="SQL"></picture>
+<picture><img src="./assets/tech/html5.svg" alt="HTML5"></picture>
+<picture><img src="./assets/tech/css3.svg" alt="CSS3"></picture>
 
-**Backend & Frameworks**<br>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/laravel.svg" alt=""></picture><br>&nbsp;Laravel</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/nodejs.svg" alt=""></picture><br>&nbsp;Node.js</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/express-dark.svg"><img src="./assets/tech/express.svg" alt=""></picture><br>&nbsp;Express</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/firebase.svg" alt=""></picture><br>&nbsp;Firebase</kbd>
+#### Frontend & Mobile
 
-**Databases**<br>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/microsoftsqlserver.svg" alt=""></picture><br>&nbsp;SQL&nbsp;Server</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/postgresql.svg" alt=""></picture><br>&nbsp;PostgreSQL</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/mysql-dark.svg"><img src="./assets/tech/mysql.svg" alt=""></picture><br>&nbsp;MySQL</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/mongodb.svg" alt=""></picture><br>&nbsp;MongoDB</kbd>
+<picture><img src="./assets/tech/flutter.svg" alt="Flutter"></picture>
+<picture><img src="./assets/tech/react.svg" alt="React"></picture>
+<picture><img src="./assets/tech/tailwindcss.svg" alt="Tailwind CSS"></picture>
+<picture><img src="./assets/tech/vite.svg" alt="Vite"></picture>
+<picture><img src="./assets/tech/threejs.svg" alt="Three.js"></picture>
+<picture><img src="./assets/tech/maplibre.svg" alt="MapLibre"></picture>
 
-**Tools & Platforms**<br>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/git.svg" alt=""></picture><br>&nbsp;Git</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/githubactions.svg" alt=""></picture><br>&nbsp;GitHub&nbsp;Actions</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/vscode.svg" alt=""></picture><br>&nbsp;VS&nbsp;Code</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/postman.svg" alt=""></picture><br>&nbsp;Postman</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><img src="./assets/tech/claudecode.svg" alt=""></picture><br>&nbsp;Claude&nbsp;Code</kbd>
-<picture><img src="./assets/tech/gap.svg" align="middle" alt=""></picture><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tech/githubcopilot-dark.svg"><img src="./assets/tech/githubcopilot.svg" alt=""></picture><br>&nbsp;GitHub&nbsp;Copilot</kbd>
+#### Backend & Frameworks
+
+<picture><img src="./assets/tech/laravel.svg" alt="Laravel"></picture>
+<picture><img src="./assets/tech/nodejs.svg" alt="Node.js"></picture>
+<picture><img src="./assets/tech/express.svg" alt="Express"></picture>
+<picture><img src="./assets/tech/firebase.svg" alt="Firebase"></picture>
+<picture><img src="./assets/tech/fastapi.svg" alt="FastAPI"></picture>
+<picture><img src="./assets/tech/streamlit.svg" alt="Streamlit"></picture>
+<picture><img src="./assets/tech/jwt.svg" alt="JWT"></picture>
+
+#### Databases & Data
+
+<picture><img src="./assets/tech/sqlserver.svg" alt="SQL Server"></picture>
+<picture><img src="./assets/tech/postgresql.svg" alt="PostgreSQL"></picture>
+<picture><img src="./assets/tech/mysql.svg" alt="MySQL"></picture>
+<picture><img src="./assets/tech/mongodb.svg" alt="MongoDB"></picture>
+<picture><img src="./assets/tech/pandas.svg" alt="Pandas"></picture>
+<picture><img src="./assets/tech/numpy.svg" alt="NumPy"></picture>
+<picture><img src="./assets/tech/jupyter.svg" alt="Jupyter"></picture>
+
+#### Design & Motion
+
+<picture><img src="./assets/tech/figma.svg" alt="Figma"></picture>
+<picture><img src="./assets/tech/canva.svg" alt="Canva"></picture>
+<picture><img src="./assets/tech/framermotion.svg" alt="Framer Motion"></picture>
+
+#### Tools & Platforms
+
+<picture><img src="./assets/tech/git.svg" alt="Git"></picture>
+<picture><img src="./assets/tech/github.svg" alt="GitHub"></picture>
+<picture><img src="./assets/tech/vscode.svg" alt="VS Code"></picture>
+<picture><img src="./assets/tech/postman.svg" alt="Postman"></picture>
+<picture><img src="./assets/tech/githubactions.svg" alt="GitHub Actions"></picture>
+<picture><img src="./assets/tech/ssms.svg" alt="SSMS"></picture>
+<picture><img src="./assets/tech/xampp.svg" alt="XAMPP"></picture>
+<picture><img src="./assets/tech/composer.svg" alt="Composer"></picture>
+<picture><img src="./assets/tech/npm.svg" alt="npm"></picture>
+<picture><img src="./assets/tech/vercel.svg" alt="Vercel"></picture>
+<picture><img src="./assets/tech/googlecolab.svg" alt="Google Colab"></picture>
+
+#### AI Tools
+
+<picture><img src="./assets/tech/claudecode.svg" alt="Claude Code"></picture>
+<picture><img src="./assets/tech/chatgpt.svg" alt="ChatGPT"></picture>
+<picture><img src="./assets/tech/githubcopilot.svg" alt="GitHub Copilot"></picture>
+<picture><img src="./assets/tech/deepseek.svg" alt="DeepSeek"></picture>
+<picture><img src="./assets/tech/opencode.svg" alt="OpenCode"></picture>
 
 A good part of my code is written with AI tools now. What ships is still my responsibility.
 
@@ -126,8 +157,8 @@ A good part of my code is written with AI tools now. What ships is still my resp
 Three rules, in this order. When two of them disagree, the lower number wins. **MUST**, **SHOULD** and **MUST NOT** mean what they mean in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
 
 <picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/no-1-m-dark.svg">
-  <source media="(max-width: 767px)" srcset="./assets/no-1-m-light.svg">
+  <source media="(max-width: 440px) and (prefers-color-scheme: dark)" srcset="./assets/no-1-m-dark.svg 0.7x">
+  <source media="(max-width: 440px)" srcset="./assets/no-1-m-light.svg 0.7x">
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-1-dark.svg 1.5x">
   <source media="(max-width: 1011px)" srcset="./assets/no-1-light.svg 1.5x">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/no-1-dark.svg">
@@ -139,8 +170,8 @@ Three rules, in this order. When two of them disagree, the lower number wins. **
 Fast and wrong is still wrong. A calculation **MUST** live in one place: when two dashboards counted the same thing differently, the count moved to the server and both now read it from there. Before a number changes, every place that uses it **MUST** be listed first.<br clear="both">
 
 <picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/no-2-m-dark.svg">
-  <source media="(max-width: 767px)" srcset="./assets/no-2-m-light.svg">
+  <source media="(max-width: 440px) and (prefers-color-scheme: dark)" srcset="./assets/no-2-m-dark.svg 0.7x">
+  <source media="(max-width: 440px)" srcset="./assets/no-2-m-light.svg 0.7x">
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-2-dark.svg 1.5x">
   <source media="(max-width: 1011px)" srcset="./assets/no-2-light.svg 1.5x">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/no-2-dark.svg">
@@ -152,8 +183,8 @@ Fast and wrong is still wrong. A calculation **MUST** live in one place: when tw
 Someone else will open this file, probably on a busy day. Names **SHOULD** use the words the business uses. One module with a role setting **SHOULD** replace five copies that slowly drift apart. A refactor **SHOULD** leave a note behind: what changed, why, and what to check.<br clear="both">
 
 <picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/no-3-m-dark.svg">
-  <source media="(max-width: 767px)" srcset="./assets/no-3-m-light.svg">
+  <source media="(max-width: 440px) and (prefers-color-scheme: dark)" srcset="./assets/no-3-m-dark.svg 0.7x">
+  <source media="(max-width: 440px)" srcset="./assets/no-3-m-light.svg 0.7x">
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="./assets/no-3-dark.svg 1.5x">
   <source media="(max-width: 1011px)" srcset="./assets/no-3-light.svg 1.5x">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/no-3-dark.svg">

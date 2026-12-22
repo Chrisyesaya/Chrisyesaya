@@ -8,6 +8,7 @@ The words of the profile are plain Markdown in [`README.md`](../README.md). Ever
 | `cloth.py` | Renders the silk behind the name and under the thread, frame by frame |
 | `thread.py` | Draws the six pieces of "What I Build" as one unbroken line |
 | `sheets.py` | Renders the five sheets of "One thread through every layer" in Blender |
+| `badges.py` | Draws the tech stack, one badge per tool |
 | `lettering.py` | Sets words in Archivo and stretches each one to the width it has to fill |
 | `svg.py` | Writes SVG files that move with CSS only |
 
@@ -19,10 +20,12 @@ python tools/build.py     # under a second
 
 `sheets.py` needs `pip install bpy` and about twelve minutes. Its results are kept in `tools/sheets`, so a normal build does not run it.
 
+To add a tool to the tech stack, put its logo in `tools/logos` as a single path, give it a line in `badges.py`, run `build.py`, and add the picture to the README.
+
 ## Rules the pictures follow
 
-- No picture carries information that is not also in the text.
-- Every picture has a dark and a light version, sits on GitHub's own background, and holds still for people who asked for less motion, in browsers that pass that wish on to pictures.
-- Colour belongs to two things only: the logos, in their own brand colours, and the one request that travels through the page.
+- No picture carries information that is not also in the text. A badge has its name as alt text.
+- Every picture but the badges has a dark and a light version, sits on GitHub's own background, and holds still for people who asked for less motion, in browsers that pass that wish on to pictures.
+- Colour belongs to two things only: the tech stack, in each tool's own colour, and the one request that travels through the page.
 
-The contribution snake is drawn every day by [a workflow](../.github/workflows/snake.yml) with [Platane/snk](https://github.com/Platane/snk). The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo), under the [SIL Open Font License](fonts/archivo-OFL.txt).
+The contribution snake is drawn every day by [a workflow](../.github/workflows/snake.yml) with [Platane/snk](https://github.com/Platane/snk). The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo), under the [SIL Open Font License](fonts/archivo-OFL.txt). The logos come from [Simple Icons](https://github.com/simple-icons/simple-icons), the MySQL dolphin from [Devicon](https://github.com/devicons/devicon); they belong to their owners.
